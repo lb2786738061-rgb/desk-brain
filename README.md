@@ -2,7 +2,25 @@
 
 Windows 桌面美化应用的**离线优先重写版**：Dock、启动台、桌面组件、主题引擎与本地资源包，自有品牌，不依赖任何服务端。
 
-> 状态：第八批设置中心 + 备份同步（settings v4 分组目录、方案、.dbbackup 备份、本地文件夹同步）。Windows 代码尚未实机编译验证，见下方实机验证清单。
+> 状态：**当前交付形态为 Go 版外壳**（`go-shell/`，单个 `DeskBrain.exe` 约 2.9 MB，双击即跑、零安装，不需要 Visual Studio/C++ 工具链），已在 Linux 交叉编译成功、单元测试与 Windows 目标 `go vet` 通过，实机表现待确认。旧 C++ 代码保留为归档参考，不再是交付路径。
+
+## Go 外壳（当前交付）
+
+brain 明确不要 C++（没装 VS、工具链太大），Windows 外壳改用 Go 重写：
+纯标准库 + `syscall` 调 Win32，零第三方依赖，Linux 上一行命令交叉编译
+出单个 exe：
+
+```bash
+cd go-shell && ./build.sh   # 产出 DeskBrain.exe
+```
+
+第一版功能：单实例、托盘菜单、全局热键（`Ctrl+Alt+T` 找回任务栏 /
+`Ctrl+Alt+L` 启动台占位）、底部 Dock（分层窗口玻璃绘制、枚举已打开程序
+含 UWP 解析、点击激活/再点最小化、运行点、1 秒刷新）、任务栏永不完全
+隐藏（启动确保可见、退出还原）、设置 JSON 持久化、开机自启开关。
+详见 [go-shell/README.md](go-shell/README.md)。
+
+下方 C++ 架构与批次记录为归档参考；C++ 版未实机编译，不再推进。
 
 ## 为什么重写
 
