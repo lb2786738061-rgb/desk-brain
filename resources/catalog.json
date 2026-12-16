@@ -3,6 +3,177 @@
   "generatedBy": "tools/generate_resources.py",
   "entries": [
     {
+      "id": "cursor-carbon-cursor",
+      "kind": "cursor",
+      "path": "cursors/carbon-cursor/manifest.json",
+      "style": "cursor-set",
+      "palette": "#111827,#f9fafb,#a3e635",
+      "sha256": "59a4f8fe361aaaec5c8a2d7be910027d34ddc1b4a6eb807b6750880339fac71e",
+      "bytes": 860
+    },
+    {
+      "id": "cursor-glass-arrow",
+      "kind": "cursor",
+      "path": "cursors/glass-arrow/manifest.json",
+      "style": "cursor-set",
+      "palette": "#ffffff,#1e293b,#7c5cff",
+      "sha256": "466b1128e9916ccb096deca617996eb563b7dd2038832cd07d21cfe9bd9b2ff5",
+      "bytes": 846
+    },
+    {
+      "id": "cursor-neon-pointer",
+      "kind": "cursor",
+      "path": "cursors/neon-pointer/manifest.json",
+      "style": "cursor-set",
+      "palette": "#0a0a1f,#22d3ee,#f472b6",
+      "sha256": "22d58bf4c5dbef8ae34e3516d82dfce1bdb34570a512666bf60d6d2f16ccad9f",
+      "bytes": 853
+    },
+    {
+      "id": "cursor-sakura-cursor",
+      "kind": "cursor",
+      "path": "cursors/sakura-cursor/manifest.json",
+      "style": "cursor-set",
+      "palette": "#fff1f2,#be185d,#f9a8d4",
+      "sha256": "0daf9191cb4f066984c0d102416c12ba22aaf8937fa6e94f4edb16deb08c12a6",
+      "bytes": 860
+    },
+    {
+      "id": "dynamic-aurora-flow",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/aurora-flow.html",
+      "style": "aurora",
+      "palette": "#04121f,#2dd4bf,#7c5cff,#f472b6",
+      "sha256": "333ef9833196fe363c55b89d17fb4057a7a87838861ab7f4bedc2dfed9767762",
+      "bytes": 9825
+    },
+    {
+      "id": "dynamic-clock-orbit",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/clock-orbit.html",
+      "style": "clock",
+      "palette": "#0a0f24,#facc15,#818cf8,#f4f6ff",
+      "sha256": "14557df6ccd87da8ec8a5c1f8d577270e01fb450d8267f44551b3946278a95fb",
+      "bytes": 9817
+    },
+    {
+      "id": "dynamic-contour-breath",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/contour-breath.html",
+      "style": "contour",
+      "palette": "#071a12,#34d399,#a3e635,#fef9c3",
+      "sha256": "c514a1efd02779d969bd75cf87062989e04d6baaca4cc547ccd83ed66cfba888",
+      "bytes": 9842
+    },
+    {
+      "id": "dynamic-fire-embers",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/fire-embers.html",
+      "style": "fire",
+      "palette": "#1c0703,#f97316,#f43f5e,#fde68a",
+      "sha256": "40239311d65c72d12c5235bb4afa0c630b88ef58a794037fcc4a4c63f7d39eb0",
+      "bytes": 9819
+    },
+    {
+      "id": "dynamic-fluid-gradient",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/fluid-gradient.html",
+      "style": "fluid",
+      "palette": "#12082b,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "af1df5efcc83b9352b06bb0d31e732a11ca5cb7efe86b1cd6647521a17a154b9",
+      "bytes": 9829
+    },
+    {
+      "id": "dynamic-geometry-drift",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/geometry-drift.html",
+      "style": "geometry",
+      "palette": "#0f172a,#38bdf8,#a78bfa,#f472b6",
+      "sha256": "156645b438f9ed13a4e0e4e8c9021ab3ba62aa2e3a8158ffc116b0f94014896d",
+      "bytes": 9843
+    },
+    {
+      "id": "dynamic-neon-grid",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/neon-grid.html",
+      "style": "neon",
+      "palette": "#070714,#f472b6,#22d3ee,#facc15",
+      "sha256": "e196f7de6d7ba3d239e7040219772512cb3ab5d5260324a143fd049ad2937677",
+      "bytes": 9813
+    },
+    {
+      "id": "dynamic-ocean-waves",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/ocean-waves.html",
+      "style": "ocean",
+      "palette": "#032636,#0ea5e9,#22d3ee,#e0f2fe",
+      "sha256": "e51248dbf6252ef661be77fe88515b8809f7d104456949240717f0a3475d81f7",
+      "bytes": 9817
+    },
+    {
+      "id": "dynamic-pixel-rain",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/pixel-rain.html",
+      "style": "pixel",
+      "palette": "#03140c,#22c55e,#a3e635,#ecfccb",
+      "sha256": "43f604ac9bd464fc648a07860edc1aa9d5ba536230ac9853bf376fa26df0c206",
+      "bytes": 9808
+    },
+    {
+      "id": "dynamic-rain-glass",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/rain-glass.html",
+      "style": "rain",
+      "palette": "#0b1c2c,#7dd3fc,#e0f2fe,#38bdf8",
+      "sha256": "1efb69f931496fd1d72ed82ebedba0a755a75f055dcc12e3a7ed1a9b16030bbd",
+      "bytes": 9817
+    },
+    {
+      "id": "dynamic-sakura-fall",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/sakura-fall.html",
+      "style": "sakura",
+      "palette": "#1d0f24,#f9a8d4,#f472b6,#fff1f2",
+      "sha256": "b7ebd305ba18b9fb44e8e8e2f3367a93e3d7eb35e0ac46fdd8d08c4a6e52c826",
+      "bytes": 9825
+    },
+    {
+      "id": "dynamic-starfield-particles",
+      "kind": "dynamic-wallpaper",
+      "path": "dynamic-wallpapers/starfield-particles.html",
+      "style": "starfield",
+      "palette": "#050816,#ffffff,#818cf8,#fde68a",
+      "sha256": "054e9e41020a9ce81b04c29008524a39b71e85829549c661f2d484da9dec3ed6",
+      "bytes": 9857
+    },
+    {
+      "id": "icon-airplane-mode",
+      "kind": "icon",
+      "path": "icons/airplane-mode.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "8b8dfa5daebc7003354fa25703da4c9edaac8215a60240b529113f5a04522cdc",
+      "bytes": 311
+    },
+    {
+      "id": "icon-api",
+      "kind": "icon",
+      "path": "icons/api.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "6bad56489e03cda5687b44324f96ee135ba81f3acc8ddd91371f97126c100080",
+      "bytes": 340
+    },
+    {
+      "id": "icon-at-sign",
+      "kind": "icon",
+      "path": "icons/at-sign.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "0586b69a59d9415f69fcc52d903a2d4b29d9bac128d584cb0d88d2e6f2c0c7f8",
+      "bytes": 282
+    },
+    {
       "id": "icon-battery",
       "kind": "icon",
       "path": "icons/battery.svg",
@@ -21,6 +192,24 @@
       "bytes": 266
     },
     {
+      "id": "icon-bluetooth",
+      "kind": "icon",
+      "path": "icons/bluetooth.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "b9b6dbce54c36736f08e6eaaa4f61583ecd037674eca97527907c3cd9218ccb1",
+      "bytes": 226
+    },
+    {
+      "id": "icon-bookmark",
+      "kind": "icon",
+      "path": "icons/bookmark.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "56e4d2bd377381278e547a8b8faccf6b0284da4d39c10b2ff7687fb20ab935f7",
+      "bytes": 225
+    },
+    {
       "id": "icon-brightness",
       "kind": "icon",
       "path": "icons/brightness.svg",
@@ -37,6 +226,15 @@
       "palette": "currentColor",
       "sha256": "c1b282a69db1fee4d843b077eedfb17d58ec6a7546624d80d462afd461641799",
       "bytes": 321
+    },
+    {
+      "id": "icon-bug",
+      "kind": "icon",
+      "path": "icons/bug.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "7ef73f3e2a3bb683b1a2f32ad322fd1658ac4aecb74b81e4d6409d4285b620fe",
+      "bytes": 313
     },
     {
       "id": "icon-calculator",
@@ -93,6 +291,15 @@
       "bytes": 268
     },
     {
+      "id": "icon-code",
+      "kind": "icon",
+      "path": "icons/code.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "667abd0eeae4c02b0d7e9fee5a059c7261a11aafa11591d50d3c76c01d97f364",
+      "bytes": 228
+    },
+    {
       "id": "icon-compass",
       "kind": "icon",
       "path": "icons/compass.svg",
@@ -127,6 +334,15 @@
       "palette": "currentColor",
       "sha256": "b997cb2b5021f25d08558253b8baad618ac3c622c0fb009d359ddf25e2b71141",
       "bytes": 231
+    },
+    {
+      "id": "icon-fan",
+      "kind": "icon",
+      "path": "icons/fan.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "32849651d8d9d6c33e61ed6f356191c04e2ffa46e39eb52f945993ce6cdf2c1b",
+      "bytes": 366
     },
     {
       "id": "icon-file",
@@ -165,6 +381,24 @@
       "bytes": 259
     },
     {
+      "id": "icon-file-exe",
+      "kind": "icon",
+      "path": "icons/file-exe.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "ab07f6eb0e39956746996643957730bd135311e7c396fd2f6d65055564853c90",
+      "bytes": 309
+    },
+    {
+      "id": "icon-file-font",
+      "kind": "icon",
+      "path": "icons/file-font.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "f41f4f3b69ab4e06cc6ae16d8a7a88503ca26f987d1ab03464b08743c7e09277",
+      "bytes": 270
+    },
+    {
       "id": "icon-file-image",
       "kind": "icon",
       "path": "icons/file-image.svg",
@@ -172,6 +406,33 @@
       "palette": "currentColor",
       "sha256": "0ea18b65e4978407de1ccf1e8fcaaed64dff95e5e5874dde541c5c61dd1d9aef",
       "bytes": 284
+    },
+    {
+      "id": "icon-file-pdf",
+      "kind": "icon",
+      "path": "icons/file-pdf.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "e50d4b66799ca7f0465dd0049067b3f83f8147ec60f1939678858e32865cf45e",
+      "bytes": 334
+    },
+    {
+      "id": "icon-file-sheet",
+      "kind": "icon",
+      "path": "icons/file-sheet.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "1b0c73888c3c7e271fcaa1e3b8afec77b57e19e2edc258d0334ab5c971426e1c",
+      "bytes": 266
+    },
+    {
+      "id": "icon-file-slide",
+      "kind": "icon",
+      "path": "icons/file-slide.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "4c8bb5266fff245b447b1d96fb09e77c8a57d4ead4e1254a0837a1b4860474b9",
+      "bytes": 314
     },
     {
       "id": "icon-file-text",
@@ -192,6 +453,33 @@
       "bytes": 247
     },
     {
+      "id": "icon-file-zip",
+      "kind": "icon",
+      "path": "icons/file-zip.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "f5ba3aaa8b3b66a8fd8b874a4886fbd40cc68724a1b6287c7b462b4b0776de98",
+      "bytes": 262
+    },
+    {
+      "id": "icon-film",
+      "kind": "icon",
+      "path": "icons/film.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "c85bf91f79434d823d0cd4c36bf071d09593a8f1aa71cf983f38aa0a25ef5d61",
+      "bytes": 302
+    },
+    {
+      "id": "icon-flashlight",
+      "kind": "icon",
+      "path": "icons/flashlight.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "9944e4c0938049458bee4347c5d691bd5cffecb8374a68cc915fbed03c2a4d3f",
+      "bytes": 254
+    },
+    {
       "id": "icon-folder",
       "kind": "icon",
       "path": "icons/folder.svg",
@@ -199,6 +487,15 @@
       "palette": "currentColor",
       "sha256": "c3d40ed4bafd4a8b86656bf83ba77cc8d91801391098318b4ca72e366c7c3d9b",
       "bytes": 275
+    },
+    {
+      "id": "icon-folder-open",
+      "kind": "icon",
+      "path": "icons/folder-open.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "83b7fd72414836fd4ce61e04226ac8f24537c39b7df10f7ed40a24f90233754d",
+      "bytes": 300
     },
     {
       "id": "icon-game",
@@ -210,6 +507,42 @@
       "bytes": 445
     },
     {
+      "id": "icon-gauge",
+      "kind": "icon",
+      "path": "icons/gauge.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "d9ed3cb5667b7da9accf2792dde6044b33084245835be634384c7dda8f6e3483",
+      "bytes": 305
+    },
+    {
+      "id": "icon-git-branch",
+      "kind": "icon",
+      "path": "icons/git-branch.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "532f718f11f2832cc37ef20fe9adbf15be1bd2ed595792388d7a47f8bf3512ba",
+      "bytes": 331
+    },
+    {
+      "id": "icon-git-commit",
+      "kind": "icon",
+      "path": "icons/git-commit.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "87b9318b7ccf8461885d6f9f1748178c4d650ad1ea03bd908655d8ba23a0a2c4",
+      "bytes": 255
+    },
+    {
+      "id": "icon-globe",
+      "kind": "icon",
+      "path": "icons/globe.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "2d57308a15a8d232c5ea5f804b5fba0d6d5855d8bdf4846dc37a9341e94acf31",
+      "bytes": 351
+    },
+    {
       "id": "icon-grid",
       "kind": "icon",
       "path": "icons/grid.svg",
@@ -217,6 +550,33 @@
       "palette": "currentColor",
       "sha256": "375b1a1f39e6a4b140d71eb8b4f759a3d733d74ef929266a8e53f2e984d4d8e6",
       "bytes": 382
+    },
+    {
+      "id": "icon-hard-drive",
+      "kind": "icon",
+      "path": "icons/hard-drive.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "14367acf80866241106e37da7aa5e5fb8d1a6d23d43b5d5fbb42963309a1aa1c",
+      "bytes": 321
+    },
+    {
+      "id": "icon-hash",
+      "kind": "icon",
+      "path": "icons/hash.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "d2c8698cafbfe6b134e9b7dd4b4a2b6d2b965271d390dbd357a3c34664e620e4",
+      "bytes": 245
+    },
+    {
+      "id": "icon-headphones",
+      "kind": "icon",
+      "path": "icons/headphones.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "1deac90191386d7e5cc88b3ac0bbb642434bd06816dbdc725d70501a40ce825a",
+      "bytes": 324
     },
     {
       "id": "icon-heart",
@@ -235,6 +595,15 @@
       "palette": "currentColor",
       "sha256": "0241be19d027c8728ba2266c87dcfb004ab1dad4c62f7af7d8b51b0b11f1769a",
       "bytes": 231
+    },
+    {
+      "id": "icon-keyboard",
+      "kind": "icon",
+      "path": "icons/keyboard.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "9dd38c9786be734865f8d582c53041e671a41b5468675371b9422d4445f762c5",
+      "bytes": 318
     },
     {
       "id": "icon-lock",
@@ -264,6 +633,60 @@
       "bytes": 264
     },
     {
+      "id": "icon-memory",
+      "kind": "icon",
+      "path": "icons/memory.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "a1c245dd35ab8ad53fd5cd8348725a52159c67f147a43b84258a9732e764229c",
+      "bytes": 346
+    },
+    {
+      "id": "icon-message",
+      "kind": "icon",
+      "path": "icons/message.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "1c31e7909236786f30f8793e41f4bf39148dd6e36df71dbb35bbadd58b1a72ad",
+      "bytes": 279
+    },
+    {
+      "id": "icon-microphone",
+      "kind": "icon",
+      "path": "icons/microphone.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "b9b843b4a39ff4eed37fc4f0f539fcb5c905e2f450d592ac7b61a1f77d0d9499",
+      "bytes": 278
+    },
+    {
+      "id": "icon-monitor",
+      "kind": "icon",
+      "path": "icons/monitor.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "cefc0fdf48959afd9a8aabae1fc6f9c3345827c5346b718bfa5dee3a0f931c91",
+      "bytes": 266
+    },
+    {
+      "id": "icon-moon",
+      "kind": "icon",
+      "path": "icons/moon.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "5db002f41e8c2f2bfaab240a9cb46bfd6a2fdc88f66a985957a441e105f33ab4",
+      "bytes": 251
+    },
+    {
+      "id": "icon-mouse",
+      "kind": "icon",
+      "path": "icons/mouse.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "d601147e60573a94f838e698e8212d2958aa0bf7d7e2425edb455e0002af0527",
+      "bytes": 260
+    },
+    {
       "id": "icon-music",
       "kind": "icon",
       "path": "icons/music.svg",
@@ -282,6 +705,15 @@
       "bytes": 253
     },
     {
+      "id": "icon-package",
+      "kind": "icon",
+      "path": "icons/package.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "17cade306702fb2f93054a3acacd2de101fdf03e1ed5d08d4c6e7f6686f6bc99",
+      "bytes": 270
+    },
+    {
       "id": "icon-palette",
       "kind": "icon",
       "path": "icons/palette.svg",
@@ -289,6 +721,15 @@
       "palette": "currentColor",
       "sha256": "505e626ab54f80cc6c4144d6f2514d53d28cca07454b2002021274821b27f72b",
       "bytes": 415
+    },
+    {
+      "id": "icon-pause",
+      "kind": "icon",
+      "path": "icons/pause.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "61bee76341d84546be3aa369cb56420d9ff7f6c1744e1e391352dc3d62286466",
+      "bytes": 251
     },
     {
       "id": "icon-photo",
@@ -300,6 +741,69 @@
       "bytes": 296
     },
     {
+      "id": "icon-play",
+      "kind": "icon",
+      "path": "icons/play.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "c3680eb372c5a98b7291d4f1fc8046182dde04c1f8ff9226d920ad3f63fc544d",
+      "bytes": 253
+    },
+    {
+      "id": "icon-podcast",
+      "kind": "icon",
+      "path": "icons/podcast.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "1d53063ad889a4547520564953f30cc5c743278bbccfd183eea34ed69ec17ff3",
+      "bytes": 330
+    },
+    {
+      "id": "icon-power",
+      "kind": "icon",
+      "path": "icons/power.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "61dc876966b3350d403d19e1d9c339268d40a20638b869d9a6f97522627c2369",
+      "bytes": 246
+    },
+    {
+      "id": "icon-printer",
+      "kind": "icon",
+      "path": "icons/printer.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "dc2d36cde2fc75b314af7fbac44a3a3b49d9b86a8c74371aaad294ed120b01d9",
+      "bytes": 286
+    },
+    {
+      "id": "icon-radio",
+      "kind": "icon",
+      "path": "icons/radio.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "de97240933a553f0684bbe7efdb1e0bb355506a5892e9553956883fe0cda7773",
+      "bytes": 339
+    },
+    {
+      "id": "icon-rotate",
+      "kind": "icon",
+      "path": "icons/rotate.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "99e2166a49b04ccc77bd43d63806acf9f7509306bedb7b69a4902d3e2e2af792",
+      "bytes": 240
+    },
+    {
+      "id": "icon-rss",
+      "kind": "icon",
+      "path": "icons/rss.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "4736b55838b510ab92e13bd405bdc02c3d11803e307cac4e0d0b0f9d4d13c356",
+      "bytes": 295
+    },
+    {
       "id": "icon-search",
       "kind": "icon",
       "path": "icons/search.svg",
@@ -307,6 +811,15 @@
       "palette": "currentColor",
       "sha256": "eda23480396c053ade3acac6285b7fa19be890ed9722330706983b1992be3f45",
       "bytes": 248
+    },
+    {
+      "id": "icon-server",
+      "kind": "icon",
+      "path": "icons/server.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "3bdaad04c196a62fc1f5474a4269205a087ce6edc88728a73229208ce21f2ad8",
+      "bytes": 394
     },
     {
       "id": "icon-settings",
@@ -336,6 +849,24 @@
       "bytes": 273
     },
     {
+      "id": "icon-skip-back",
+      "kind": "icon",
+      "path": "icons/skip-back.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "9c15d56d04f6897d6bf2fa5f1b89c315267203b98cd84648cd1e2b01eee10f88",
+      "bytes": 224
+    },
+    {
+      "id": "icon-skip-forward",
+      "kind": "icon",
+      "path": "icons/skip-forward.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "8b82014d863d33783109201367eb4a871de926e3400aa836bb2b350bcf46c79f",
+      "bytes": 223
+    },
+    {
       "id": "icon-star",
       "kind": "icon",
       "path": "icons/star.svg",
@@ -345,6 +876,24 @@
       "bytes": 273
     },
     {
+      "id": "icon-sun",
+      "kind": "icon",
+      "path": "icons/sun.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "3622cfcd49abb35cadb6c12322031f6b4dd419e8286288bb6c1d7a3ae23c69d2",
+      "bytes": 329
+    },
+    {
+      "id": "icon-tag",
+      "kind": "icon",
+      "path": "icons/tag.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "7cc344cd8bff4afacbf0946caecf3562594061b8ed904842e7a4c3c457f0ab34",
+      "bytes": 265
+    },
+    {
       "id": "icon-terminal",
       "kind": "icon",
       "path": "icons/terminal.svg",
@@ -352,6 +901,24 @@
       "palette": "currentColor",
       "sha256": "ae1465c2d3d02c04cba250bf3007745ddecb36fe27c4db45cfe3d28ddebfa458",
       "bytes": 271
+    },
+    {
+      "id": "icon-thermometer",
+      "kind": "icon",
+      "path": "icons/thermometer.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "7953765fa84a108e6ce2c7602a1d55bc0a3dd8c8d0cd60116fc753c5384a1990",
+      "bytes": 301
+    },
+    {
+      "id": "icon-thumbs-up",
+      "kind": "icon",
+      "path": "icons/thumbs-up.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "adda478eeb59c64dfda6d456953c97bfbddcc4c4d316ae32c68628293968638a",
+      "bytes": 298
     },
     {
       "id": "icon-todo",
@@ -379,6 +946,15 @@
       "palette": "currentColor",
       "sha256": "083a43cc81466833d9ed04220c64ff325867612facc9d6e2fa6751fdbd790ccd",
       "bytes": 230
+    },
+    {
+      "id": "icon-usb",
+      "kind": "icon",
+      "path": "icons/usb.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "0ab89b5eb27bad146183030e02e26b4a25da33f37b82bc640105df55540665da",
+      "bytes": 303
     },
     {
       "id": "icon-user",
@@ -435,6 +1011,114 @@
       "bytes": 323
     },
     {
+      "id": "icon-wrench",
+      "kind": "icon",
+      "path": "icons/wrench.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "3fdb2729553cd2bc7f5f22ff0673cb6af83d6f4d9193477849e81c4663fae43c",
+      "bytes": 325
+    },
+    {
+      "id": "sound-dock-pop",
+      "kind": "sound",
+      "path": "sounds/dock-pop.json",
+      "style": "dock",
+      "palette": "webaudio",
+      "sha256": "a28c72edb9e6b1401d94a8913a13443def411432575c519f9891ec217be514be",
+      "bytes": 404
+    },
+    {
+      "id": "sound-notify-chime",
+      "kind": "sound",
+      "path": "sounds/notify-chime.json",
+      "style": "notify",
+      "palette": "webaudio",
+      "sha256": "dbcd62ee45311e40849dd548ad9056dd40e22bdf56fa5fb8d8633099a01c9589",
+      "bytes": 414
+    },
+    {
+      "id": "sound-notify-soft",
+      "kind": "sound",
+      "path": "sounds/notify-soft.json",
+      "style": "notify",
+      "palette": "webaudio",
+      "sha256": "a70c49ce24285c7947c1c35b2b02dd323c7570b9d62c27cff0247eff39934814",
+      "bytes": 421
+    },
+    {
+      "id": "sound-screenshot",
+      "kind": "sound",
+      "path": "sounds/screenshot.json",
+      "style": "system",
+      "palette": "webaudio",
+      "sha256": "a637cd328e351524e5c22558ac2a2b530e8e1ac75641ec57330ab70c9b412588",
+      "bytes": 414
+    },
+    {
+      "id": "sound-taskbar-rescue",
+      "kind": "sound",
+      "path": "sounds/taskbar-rescue.json",
+      "style": "system",
+      "palette": "webaudio",
+      "sha256": "9c69f1c7fa25d8bf3faa27f0df4ad86a53521c0a3e55bfb43ae170e207ba2a2e",
+      "bytes": 560
+    },
+    {
+      "id": "sound-ui-cancel",
+      "kind": "sound",
+      "path": "sounds/ui-cancel.json",
+      "style": "ui",
+      "palette": "webaudio",
+      "sha256": "eafbfb4b3cbb96a2d8426f77665d1137e98dc67b67dbf6d2b5f0274da422bad3",
+      "bytes": 403
+    },
+    {
+      "id": "sound-ui-click",
+      "kind": "sound",
+      "path": "sounds/ui-click.json",
+      "style": "ui",
+      "palette": "webaudio",
+      "sha256": "f7017d71b5601ff2bd891ebca6a9a987579b832391be36e65f95d1c926283dae",
+      "bytes": 267
+    },
+    {
+      "id": "sound-ui-confirm",
+      "kind": "sound",
+      "path": "sounds/ui-confirm.json",
+      "style": "ui",
+      "palette": "webaudio",
+      "sha256": "85529693c285514f10b2cca95b066b729975e78dc4cfc173bb4352f068ab0a39",
+      "bytes": 403
+    },
+    {
+      "id": "theme-abstract-sculpture",
+      "kind": "theme",
+      "path": "themes/abstract-sculpture.json",
+      "style": "dark",
+      "palette": "#f472b6,#38bdf8,#141021",
+      "sha256": "83a6d104351812a1a747cc1a7e2598cdf1385293fb36090dd59fe93ed99cdaa0",
+      "bytes": 492
+    },
+    {
+      "id": "theme-carbon-lime",
+      "kind": "theme",
+      "path": "themes/carbon-lime.json",
+      "style": "dark",
+      "palette": "#a3e635,#22d3ee,#0a0f0a",
+      "sha256": "94c7a927fa7fa23fc242cdd164a3486d36e957a7c5f1660e40c50d6e66f24fbb",
+      "bytes": 478
+    },
+    {
+      "id": "theme-cyber-city",
+      "kind": "theme",
+      "path": "themes/cyber-city.json",
+      "style": "dark",
+      "palette": "#22d3ee,#f472b6,#05070f",
+      "sha256": "69e0a401d9711f5b6a455b261de0b700973eb70f65ede6ab7fdc6f0f5263489b",
+      "bytes": 476
+    },
+    {
       "id": "theme-deep-ocean",
       "kind": "theme",
       "path": "themes/deep-ocean.json",
@@ -442,6 +1126,24 @@
       "palette": "#38bdf8,#818cf8,#071a2e",
       "sha256": "f55ba044fc730f2a06697857215dbe8421ce2fe021d4151358969a194c4f3aa1",
       "bytes": 476
+    },
+    {
+      "id": "theme-deep-sea",
+      "kind": "theme",
+      "path": "themes/deep-sea.json",
+      "style": "dark",
+      "palette": "#0ea5e9,#2dd4bf,#032636",
+      "sha256": "78c38b56d83d0b6181d4eb1ce7b038eb1d962033d9c8c3e90197f541e5e22483",
+      "bytes": 472
+    },
+    {
+      "id": "theme-desert-dusk",
+      "kind": "theme",
+      "path": "themes/desert-dusk.json",
+      "style": "dark",
+      "palette": "#f59e0b,#ef4444,#2a1608",
+      "sha256": "ccd5ab73c6589ccab9e55afdacba31240d7abe338b8418eb6d711fcd9c0a5e0a",
+      "bytes": 478
     },
     {
       "id": "theme-ember",
@@ -462,6 +1164,15 @@
       "bytes": 480
     },
     {
+      "id": "theme-forest-mist",
+      "kind": "theme",
+      "path": "themes/forest-mist.json",
+      "style": "light",
+      "palette": "#047857,#65a30d,#e8f3ec",
+      "sha256": "a12386ba1098369f1064d4dcb068814fa467574847236aca1f568e53f2c911d3",
+      "bytes": 484
+    },
+    {
       "id": "theme-graphite-gold",
       "kind": "theme",
       "path": "themes/graphite-gold.json",
@@ -469,6 +1180,24 @@
       "palette": "#facc15,#f59e0b,#111827",
       "sha256": "00c03f17bccf2b17ccbc165548c31660bd3b2c4f2a9ee72d4621ec1c6c1af789",
       "bytes": 482
+    },
+    {
+      "id": "theme-lavender-light",
+      "kind": "theme",
+      "path": "themes/lavender-light.json",
+      "style": "light",
+      "palette": "#7c3aed,#db2777,#f3efff",
+      "sha256": "6546c4d41735f042cbda0a7711c6a0cd391195c22a83d95619a362f25dd5a75c",
+      "bytes": 490
+    },
+    {
+      "id": "theme-matcha",
+      "kind": "theme",
+      "path": "themes/matcha.json",
+      "style": "light",
+      "palette": "#65a30d,#059669,#f2f7e8",
+      "sha256": "c060a0746d89260cdde315a69391da271fac5ebecd6781df5b3efabd5a2fc191",
+      "bytes": 474
     },
     {
       "id": "theme-midnight-aurora",
@@ -507,6 +1236,15 @@
       "bytes": 484
     },
     {
+      "id": "theme-retro-poster",
+      "kind": "theme",
+      "path": "themes/retro-poster.json",
+      "style": "light",
+      "palette": "#c2410c,#b45309,#f5e6c8",
+      "sha256": "11142497d53c4aa3ef9bcf9f88883a7a3a3fd8c37294f9de9b187c7cb80378a4",
+      "bytes": 486
+    },
+    {
       "id": "theme-rose-light",
       "kind": "theme",
       "path": "themes/rose-light.json",
@@ -534,6 +1272,24 @@
       "bytes": 480
     },
     {
+      "id": "theme-snow-peak",
+      "kind": "theme",
+      "path": "themes/snow-peak.json",
+      "style": "light",
+      "palette": "#0284c7,#818cf8,#eef6fc",
+      "sha256": "d07adc0707fa3f45886d61306952821dfeb9777f33f7fae6788d345157e3bfdb",
+      "bytes": 480
+    },
+    {
+      "id": "theme-space-station",
+      "kind": "theme",
+      "path": "themes/space-station.json",
+      "style": "dark",
+      "palette": "#38bdf8,#facc15,#050816",
+      "sha256": "175a106130750d6d7d4e9b3dd1cee95db26cec609829129e17303358bde62c43",
+      "bytes": 482
+    },
+    {
       "id": "theme-violet-dusk",
       "kind": "theme",
       "path": "themes/violet-dusk.json",
@@ -541,6 +1297,51 @@
       "palette": "#a78bfa,#fb7185,#170f2e",
       "sha256": "da10a1c727ce7aa8730fe28f5d22a9db29a74673e4f073529acc25979d6ab436",
       "bytes": 478
+    },
+    {
+      "id": "theme-watercolor",
+      "kind": "theme",
+      "path": "themes/watercolor.json",
+      "style": "light",
+      "palette": "#db2777,#7c3aed,#f7f1e5",
+      "sha256": "ca7f02c561725adcdb22a02a5bbbcf284f4d477d2e52207256a7205d3203da34",
+      "bytes": 482
+    },
+    {
+      "id": "abstract-sculpture-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/abstract-sculpture-01.svg",
+      "style": "abstract-sculpture",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "56cf95222c9c23b3100e9fbe7fae00c11f10eb505e78e10ab2bfed27562a1584",
+      "bytes": 2178
+    },
+    {
+      "id": "abstract-sculpture-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/abstract-sculpture-02.svg",
+      "style": "abstract-sculpture",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "a769e9ddb7a79448b2684aaa522d066a936b20dd7761ca4f2217015e4f38e291",
+      "bytes": 2178
+    },
+    {
+      "id": "abstract-sculpture-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/abstract-sculpture-03.svg",
+      "style": "abstract-sculpture",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "e3ec54de31418b759e0c75941118db689d5deed209acb83678f0beb4f059142f",
+      "bytes": 2178
+    },
+    {
+      "id": "abstract-sculpture-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/abstract-sculpture-04.svg",
+      "style": "abstract-sculpture",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "60595e1350a1df363cbf587623f520a613cd87c68aa21c23a46cff43bd838054",
+      "bytes": 2179
     },
     {
       "id": "aurora-01",
@@ -615,6 +1416,114 @@
       "bytes": 10625
     },
     {
+      "id": "cyber-city-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/cyber-city-01.svg",
+      "style": "cyber-city",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "049673597118dbf47325e678f797f05d4073c8d79af96272e11ab780f723348e",
+      "bytes": 35483
+    },
+    {
+      "id": "cyber-city-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/cyber-city-02.svg",
+      "style": "cyber-city",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "15dce92618283b4ca6c1fd532d07b2ca43d22c2705a4095c0f2b52c67ee068e4",
+      "bytes": 29350
+    },
+    {
+      "id": "cyber-city-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/cyber-city-03.svg",
+      "style": "cyber-city",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "4fcbbc0fcdb578be98b9d0a359a570d80a403baa2f7a92bdc8c903bfb4d08209",
+      "bytes": 27727
+    },
+    {
+      "id": "cyber-city-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/cyber-city-04.svg",
+      "style": "cyber-city",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "fd4a12e828ccb973047968f431e80624e07e529e6a6744d03a491ac0880fdf97",
+      "bytes": 29582
+    },
+    {
+      "id": "deep-sea-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/deep-sea-01.svg",
+      "style": "deep-sea",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "175c6b1aae0e6cc874929720ebf9471d2a591ede0e0e2b5083eb9bdfcdafd707",
+      "bytes": 15217
+    },
+    {
+      "id": "deep-sea-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/deep-sea-02.svg",
+      "style": "deep-sea",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "b5a11c2a79cbd1b863f674eb3d761de97386dd19449f403f39ccb8f9c5adef11",
+      "bytes": 15227
+    },
+    {
+      "id": "deep-sea-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/deep-sea-03.svg",
+      "style": "deep-sea",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "f65bfef14b77a8978b065ee35718025149c42ce0ba5f8270502f6a96f5e89bd3",
+      "bytes": 15226
+    },
+    {
+      "id": "deep-sea-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/deep-sea-04.svg",
+      "style": "deep-sea",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "e4313d2406d3adce74c9b080cacc7eea28c72688b92632baa13fdbd08cc252d3",
+      "bytes": 15219
+    },
+    {
+      "id": "desert-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/desert-01.svg",
+      "style": "desert",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "0bee38abce0daa75263a3870d14e753efa8119d1a45d765e6e2b1c57e017f17f",
+      "bytes": 2222
+    },
+    {
+      "id": "desert-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/desert-02.svg",
+      "style": "desert",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "4ec729046b4a8501c2a4d8fb006d9a51182a5568d745cd519da9f26775b103b3",
+      "bytes": 2216
+    },
+    {
+      "id": "desert-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/desert-03.svg",
+      "style": "desert",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "7aeefa40306f499067d403d0cb50c78d5d105fc1de9efdf02e33a44ee0ec761a",
+      "bytes": 2224
+    },
+    {
+      "id": "desert-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/desert-04.svg",
+      "style": "desert",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "f3782581b8a69c95cb07fc8b797bad4af1c3edd571a87b5ec45261304f33a9a8",
+      "bytes": 2227
+    },
+    {
       "id": "fluid-01",
       "kind": "wallpaper",
       "path": "wallpapers/fluid-01.svg",
@@ -649,6 +1558,42 @@
       "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
       "sha256": "1482b513868a287fb089e16dace9e638dcb9fb33e489e28a84456978402353be",
       "bytes": 776
+    },
+    {
+      "id": "forest-mist-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/forest-mist-01.svg",
+      "style": "forest-mist",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "2515592da2ac4f9ab08a45d77c093d08aab8804dc9262b6a86b96dc49f4973c3",
+      "bytes": 17426
+    },
+    {
+      "id": "forest-mist-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/forest-mist-02.svg",
+      "style": "forest-mist",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "a26f5d11f3b410c84f73f9b45c96c343537af54d4136ad489cb0e5daa76a4b8b",
+      "bytes": 18033
+    },
+    {
+      "id": "forest-mist-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/forest-mist-03.svg",
+      "style": "forest-mist",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "8ffb799204d5587a55f034988eeafb34b169af0e74d0f431ff318f95a6d3f65e",
+      "bytes": 18094
+    },
+    {
+      "id": "forest-mist-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/forest-mist-04.svg",
+      "style": "forest-mist",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "07a743f377a9a88afbd655a3511ebbaa9981f26c098f01f234c645f713372644",
+      "bytes": 17443
     },
     {
       "id": "geometry-01",
@@ -831,6 +1776,150 @@
       "bytes": 44088
     },
     {
+      "id": "retro-poster-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/retro-poster-01.svg",
+      "style": "retro-poster",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "d776e8c5e06469eb9650d67753145c508b351df5a2dfbcb46197c41f1078dabb",
+      "bytes": 2611
+    },
+    {
+      "id": "retro-poster-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/retro-poster-02.svg",
+      "style": "retro-poster",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "3a4c34be4fa19c70ca03e8d7b3a429c1fc3eb11cc02d5cedc4d9b2e1a928b647",
+      "bytes": 2611
+    },
+    {
+      "id": "retro-poster-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/retro-poster-03.svg",
+      "style": "retro-poster",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "7ac727f8f5bd9a58ca423362aae0598df0d364304464250c9dc498752976d0b3",
+      "bytes": 2608
+    },
+    {
+      "id": "retro-poster-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/retro-poster-04.svg",
+      "style": "retro-poster",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "76c645bcaabf51bbc8169dc189d8c3cd8e094f5332fc6cce8af7191970bdbcef",
+      "bytes": 2611
+    },
+    {
+      "id": "sakura-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/sakura-01.svg",
+      "style": "sakura",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "b28bf6edc70b4986bb5b12de7c19514cb54a6fae05bea52971bcc47fd1f2165b",
+      "bytes": 128498
+    },
+    {
+      "id": "sakura-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/sakura-02.svg",
+      "style": "sakura",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "a9a462d75a2d30ad346669e1caa1b698eaaa05a7d68d5bcef5735679a79db4db",
+      "bytes": 128563
+    },
+    {
+      "id": "sakura-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/sakura-03.svg",
+      "style": "sakura",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "e8791242c408bb3a2d484294e99f56b82afb3656b3e9a9d2722e6b036c841b0a",
+      "bytes": 128340
+    },
+    {
+      "id": "sakura-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/sakura-04.svg",
+      "style": "sakura",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "d1539164dfe305932a3bf7bd622cfb61a102cb06338648eef5a7767b161ac9a0",
+      "bytes": 128575
+    },
+    {
+      "id": "snow-peak-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/snow-peak-01.svg",
+      "style": "snow-peak",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "48bd4eeb6d2f9892e18d30ba09da9d98bcc12c70f997714f9d8c3339641e4171",
+      "bytes": 17085
+    },
+    {
+      "id": "snow-peak-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/snow-peak-02.svg",
+      "style": "snow-peak",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "172e1c598bc1c1a8a2d08622aa571188aa6d83873735ccd42765289132909131",
+      "bytes": 17062
+    },
+    {
+      "id": "snow-peak-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/snow-peak-03.svg",
+      "style": "snow-peak",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "a5fb3aed8d7054b04c2e18e40ea3199e4c375fc0f43d8d51c18a19b1937c2df1",
+      "bytes": 17088
+    },
+    {
+      "id": "snow-peak-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/snow-peak-04.svg",
+      "style": "snow-peak",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "08cb164706ea20ca1641af87f4c9001a0eb94df131a9b3d5e3ab1d45ee361e7e",
+      "bytes": 16940
+    },
+    {
+      "id": "space-station-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/space-station-01.svg",
+      "style": "space-station",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "fda037f2100ff30ccc5dd4f6e652b6bedcdd9c58f9463beb308201ce9bbae0b7",
+      "bytes": 28896
+    },
+    {
+      "id": "space-station-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/space-station-02.svg",
+      "style": "space-station",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "4d9db9b718de0f0e6de83801f5bd2a2deb4f4d5543022306d77a1e76f48944c8",
+      "bytes": 28907
+    },
+    {
+      "id": "space-station-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/space-station-03.svg",
+      "style": "space-station",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "7ec1f99e421932d32a7da14fb429aeaf94a193d083fbd30b074d558cb4d5d2b9",
+      "bytes": 28871
+    },
+    {
+      "id": "space-station-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/space-station-04.svg",
+      "style": "space-station",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "3c8ad4526f21447844a058c83a7d3aebbce5b88d684d7f0a7889d88b8d9dd834",
+      "bytes": 28890
+    },
+    {
       "id": "starfield-01",
       "kind": "wallpaper",
       "path": "wallpapers/starfield-01.svg",
@@ -867,6 +1956,42 @@
       "bytes": 44933
     },
     {
+      "id": "watercolor-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/watercolor-01.svg",
+      "style": "watercolor",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "1847c55bd27521339ef408d1316c1faf60cfd92712e99d8c4a79bc139a005012",
+      "bytes": 10494
+    },
+    {
+      "id": "watercolor-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/watercolor-02.svg",
+      "style": "watercolor",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "505bd3b3b047a8697ffb84a3d4ee69075acd58e50fea1087b5a0ac9728791b97",
+      "bytes": 10412
+    },
+    {
+      "id": "watercolor-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/watercolor-03.svg",
+      "style": "watercolor",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "9f7e71bfbb7839a9b164185038fd8290f239e7b728bd0c60b29405131ca1b1ef",
+      "bytes": 10538
+    },
+    {
+      "id": "watercolor-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/watercolor-04.svg",
+      "style": "watercolor",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "a1868bc3439c583d78617e098e3af3b022a8a44b08de93642ac46bb42a918497",
+      "bytes": 10491
+    },
+    {
       "id": "skin-aurora",
       "kind": "widget-skin",
       "path": "widget-skins/aurora.json",
@@ -883,6 +2008,24 @@
       "palette": "linear-gradient(135deg,rgba(244,114,182,.5),rgba(251,191,36,.5))",
       "sha256": "adc48f87d6e68990e26b0748df1b0cedf593c9322560f8d1139bbb1c00dadee8",
       "bytes": 343
+    },
+    {
+      "id": "skin-cyber-grid",
+      "kind": "widget-skin",
+      "path": "widget-skins/cyber-grid.json",
+      "style": "glass",
+      "palette": "rgba(5,7,15,0.86)",
+      "sha256": "a0ecf06f6665d86a626d71a995e413920bb8590d3d5e2e5e0039ae15f3c66e5a",
+      "bytes": 306
+    },
+    {
+      "id": "skin-desert-sand",
+      "kind": "widget-skin",
+      "path": "widget-skins/desert-sand.json",
+      "style": "glass",
+      "palette": "linear-gradient(150deg,rgba(245,158,11,.5),rgba(239,68,68,.35))",
+      "sha256": "b202cc40ba6e7be7816db782fda49b31f1073489d2f571e68461510b5c8d472d",
+      "bytes": 354
     },
     {
       "id": "skin-glass-dark",
@@ -912,6 +2055,15 @@
       "bytes": 304
     },
     {
+      "id": "skin-matcha-cream",
+      "kind": "widget-skin",
+      "path": "widget-skins/matcha-cream.json",
+      "style": "glass",
+      "palette": "rgba(242,247,232,0.72)",
+      "sha256": "8300038fbb74a42a53f710b619f8902dc8aaae65ee9a9d962b247d377c7059dc",
+      "bytes": 315
+    },
+    {
       "id": "skin-minimal",
       "kind": "widget-skin",
       "path": "widget-skins/minimal.json",
@@ -930,6 +2082,15 @@
       "bytes": 296
     },
     {
+      "id": "skin-ocean-wave",
+      "kind": "widget-skin",
+      "path": "widget-skins/ocean-wave.json",
+      "style": "glass",
+      "palette": "linear-gradient(160deg,rgba(3,105,161,.6),rgba(34,211,238,.4))",
+      "sha256": "1978f6910aad848094853da9f9ceeb01f1538b61a4ca5430a298d10513ddebe2",
+      "bytes": 351
+    },
+    {
       "id": "skin-paper",
       "kind": "widget-skin",
       "path": "widget-skins/paper.json",
@@ -937,6 +2098,42 @@
       "palette": "#fffaf0",
       "sha256": "f00fe1d40a58cacc7971ae0217877d00bec97faa3b9b5604c67a6f542ef5d574",
       "bytes": 285
+    },
+    {
+      "id": "skin-retro-print",
+      "kind": "widget-skin",
+      "path": "widget-skins/retro-print.json",
+      "style": "glass",
+      "palette": "#f5e6c8",
+      "sha256": "8963a8fcfa71c3dbd4a33acd8321932c634447e9ece7a498874928c0ac103e99",
+      "bytes": 296
+    },
+    {
+      "id": "skin-sakura-petal",
+      "kind": "widget-skin",
+      "path": "widget-skins/sakura-petal.json",
+      "style": "glass",
+      "palette": "linear-gradient(135deg,rgba(249,168,212,.55),rgba(255,241,242,.45))",
+      "sha256": "0254b909fc2f6cb8e8c573b9b5c43b550a657c5d8403ad2c2b8b32f1c64fde07",
+      "bytes": 360
+    },
+    {
+      "id": "skin-snow-frost",
+      "kind": "widget-skin",
+      "path": "widget-skins/snow-frost.json",
+      "style": "glass",
+      "palette": "rgba(238,246,252,0.62)",
+      "sha256": "b56c2f4a8a9157aa6248746f6d70ece2f4c13a846510daeb6416eedf9a666ff1",
+      "bytes": 311
+    },
+    {
+      "id": "skin-watercolor-wash",
+      "kind": "widget-skin",
+      "path": "widget-skins/watercolor-wash.json",
+      "style": "glass",
+      "palette": "linear-gradient(135deg,rgba(219,39,119,.32),rgba(124,58,237,.32))",
+      "sha256": "779a5fea48e88e520dd3d8f23dfeb7491e7e17c77f7c7a2303e37de8b69ecc08",
+      "bytes": 364
     }
   ]
 }

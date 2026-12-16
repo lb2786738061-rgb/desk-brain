@@ -1,0 +1,23 @@
+{
+  "id": "notify-chime",
+  "name": "Notify Chime",
+  "kind": "sound",
+  "style": "notify",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "sine",
+      "frequencyHz": 1319,
+      "startSec": 0.0,
+      "durationSec": 0.3,
+      "gain": 0.16
+    },
+    {
+      "waveform": "sine",
+      "frequencyHz": 1760,
+      "startSec": 0.1,
+      "durationSec": 0.36,
+      "gain": 0.12
+    }
+  ]
+}

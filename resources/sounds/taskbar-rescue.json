@@ -1,0 +1,30 @@
+{
+  "id": "taskbar-rescue",
+  "name": "Taskbar Rescue",
+  "kind": "sound",
+  "style": "system",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "triangle",
+      "frequencyHz": 523,
+      "startSec": 0.0,
+      "durationSec": 0.12,
+      "gain": 0.2
+    },
+    {
+      "waveform": "triangle",
+      "frequencyHz": 659,
+      "startSec": 0.1,
+      "durationSec": 0.12,
+      "gain": 0.2
+    },
+    {
+      "waveform": "triangle",
+      "frequencyHz": 784,
+      "startSec": 0.2,
+      "durationSec": 0.2,
+      "gain": 0.22
+    }
+  ]
+}

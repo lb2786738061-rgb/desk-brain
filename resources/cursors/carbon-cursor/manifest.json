@@ -1,0 +1,52 @@
+{
+  "id": "carbon-cursor",
+  "name": "Carbon Cursor",
+  "kind": "cursor-set",
+  "colors": {
+    "fill": "#111827",
+    "stroke": "#f9fafb",
+    "accent": "#a3e635"
+  },
+  "cursors": [
+    {
+      "role": "arrow",
+      "path": "cursors/carbon-cursor/arrow.svg",
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    {
+      "role": "pointer",
+      "path": "cursors/carbon-cursor/pointer.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "text",
+      "path": "cursors/carbon-cursor/text.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "busy",
+      "path": "cursors/carbon-cursor/busy.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "move",
+      "path": "cursors/carbon-cursor/move.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "snow-frost",
+  "name": "Snow Frost",
+  "variables": {
+    "--widget-bg": "rgba(238,246,252,0.62)",
+    "--widget-text": "#0c2d42",
+    "--widget-blur": "30px",
+    "--widget-radius": "22px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

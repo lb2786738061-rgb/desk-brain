@@ -1,0 +1,12 @@
+{
+  "id": "retro-print",
+  "name": "Retro Print",
+  "variables": {
+    "--widget-bg": "#f5e6c8",
+    "--widget-text": "#431407",
+    "--widget-blur": "0px",
+    "--widget-radius": "6px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

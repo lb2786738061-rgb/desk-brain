@@ -69,4 +69,13 @@ tests/               core 单元测试（自写轻量断言框架，ctest 驱动
 
 - Windows 外壳已做实但**未实机编译验证**：真实桌面行为（UWP 最小化、
   任务栏边缘唤出、多显示器、DPI、GDI+ 绘制）待 Windows 清单逐项确认。
-- 任务栏透明、动态壁纸、组件宿主、自动更新在路线图后续批次。
+- 任务栏透明、组件宿主、自动更新在路线图后续批次。
+
+## 动态壁纸（第三批）
+
+- 场景 = `resources/dynamic-wallpapers/*.html` 单文件 HTML+Canvas，
+  元数据（风格/性能等级/推荐 fps）在 `manifest.json` 与 catalog 中。
+- 播放策略是 core 纯函数（`dynamic_wallpaper`）：fps 上限、全屏/锁屏
+  暂停、电池降帧、多显示器同步/独立/仅主屏、设备等级选择，单测覆盖。
+- Windows 宿主把场景放到 WorkerW 图标层之下，WebView2 运行时探测优先，
+  失败回退静态壁纸；2 秒轮询环境状态接 core 策略。未实机验证。

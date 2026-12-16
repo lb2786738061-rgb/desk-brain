@@ -1,0 +1,21 @@
+{
+  "id": "cyber-city",
+  "name": "Cyber City",
+  "dark": true,
+  "tokens": {
+    "accent": "#22d3ee",
+    "accent-2": "#f472b6",
+    "background": "#05070f",
+    "surface": "#0d1226",
+    "surface-glass": "rgba(21,27,49,0.55)",
+    "text": "#ecfeff",
+    "text-muted": "#9aa4c7",
+    "border": "#2a3357",
+    "success": "#34d399",
+    "warning": "#fbbf24",
+    "danger": "#f87171",
+    "radius": "18px",
+    "blur": "24px",
+    "shadow": "0 18px 50px rgba(0,0,0,0.45)"
+  }
+}

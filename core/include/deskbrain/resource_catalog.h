@@ -3,7 +3,8 @@
 #include <string>
 #include <vector>
 namespace deskbrain::resources {
-enum class Kind { Wallpaper, Icon, Theme, WidgetSkin, Unknown };
+enum class Kind { Wallpaper, Icon, Theme, WidgetSkin, Cursor, Sound,
+                  DynamicWallpaper, Unknown };
 struct Entry {
     std::string id;
     Kind kind = Kind::Unknown;

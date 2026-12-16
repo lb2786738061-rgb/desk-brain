@@ -1,0 +1,16 @@
+{
+  "id": "ui-click",
+  "name": "UI Click",
+  "kind": "sound",
+  "style": "ui",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "sine",
+      "frequencyHz": 880,
+      "startSec": 0.0,
+      "durationSec": 0.07,
+      "gain": 0.18
+    }
+  ]
+}

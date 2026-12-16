@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "aurora-flow",
+      "name": "极光流动",
+      "style": "aurora",
+      "tier": "medium",
+      "fps": 30,
+      "palette": [
+        "#04121f",
+        "#2dd4bf",
+        "#7c5cff",
+        "#f472b6"
+      ],
+      "seed": 11,
+      "file": "aurora-flow.html"
+    },
+    {
+      "id": "starfield-particles",
+      "name": "星空粒子",
+      "style": "starfield",
+      "tier": "low",
+      "fps": 30,
+      "palette": [
+        "#050816",
+        "#ffffff",
+        "#818cf8",
+        "#fde68a"
+      ],
+      "seed": 23,
+      "file": "starfield-particles.html"
+    },
+    {
+      "id": "rain-glass",
+      "name": "雨滴玻璃",
+      "style": "rain",
+      "tier": "medium",
+      "fps": 30,
+      "palette": [
+        "#0b1c2c",
+        "#7dd3fc",
+        "#e0f2fe",
+        "#38bdf8"
+      ],
+      "seed": 37,
+      "file": "rain-glass.html"
+    },
+    {
+      "id": "fluid-gradient",
+      "name": "流体渐变",
+      "style": "fluid",
+      "tier": "low",
+      "fps": 24,
+      "palette": [
+        "#12082b",
+        "#7c5cff",
+        "#2dd4bf",
+        "#f472b6"
+      ],
+      "seed": 41,
+      "file": "fluid-gradient.html"
+    },
+    {
+      "id": "contour-breath",
+      "name": "等高线呼吸",
+      "style": "contour",
+      "tier": "low",
+      "fps": 24,
+      "palette": [
+        "#071a12",
+        "#34d399",
+        "#a3e635",
+        "#fef9c3"
+      ],
+      "seed": 53,
+      "file": "contour-breath.html"
+    },
+    {
+      "id": "neon-grid",
+      "name": "霓虹网格",
+      "style": "neon",
+      "tier": "medium",
+      "fps": 30,
+      "palette": [
+        "#070714",
+        "#f472b6",
+        "#22d3ee",
+        "#facc15"
+      ],
+      "seed": 67,
+      "file": "neon-grid.html"
+    },
+    {
+      "id": "sakura-fall",
+      "name": "樱花飘落",
+      "style": "sakura",
+      "tier": "medium",
+      "fps": 30,
+      "palette": [
+        "#1d0f24",
+        "#f9a8d4",
+        "#f472b6",
+        "#fff1f2"
+      ],
+      "seed": 71,
+      "file": "sakura-fall.html"
+    },
+    {
+      "id": "ocean-waves",
+      "name": "海洋波浪",
+      "style": "ocean",
+      "tier": "low",
+      "fps": 24,
+      "palette": [
+        "#032636",
+        "#0ea5e9",
+        "#22d3ee",
+        "#e0f2fe"
+      ],
+      "seed": 83,
+      "file": "ocean-waves.html"
+    },
+    {
+      "id": "clock-orbit",
+      "name": "时钟星轨",
+      "style": "clock",
+      "tier": "low",
+      "fps": 30,
+      "palette": [
+        "#0a0f24",
+        "#facc15",
+        "#818cf8",
+        "#f4f6ff"
+      ],
+      "seed": 97,
+      "file": "clock-orbit.html"
+    },
+    {
+      "id": "pixel-rain",
+      "name": "像素雨",
+      "style": "pixel",
+      "tier": "high",
+      "fps": 30,
+      "palette": [
+        "#03140c",
+        "#22c55e",
+        "#a3e635",
+        "#ecfccb"
+      ],
+      "seed": 103,
+      "file": "pixel-rain.html"
+    },
+    {
+      "id": "fire-embers",
+      "name": "火焰余烬",
+      "style": "fire",
+      "tier": "high",
+      "fps": 30,
+      "palette": [
+        "#1c0703",
+        "#f97316",
+        "#f43f5e",
+        "#fde68a"
+      ],
+      "seed": 109,
+      "file": "fire-embers.html"
+    },
+    {
+      "id": "geometry-drift",
+      "name": "几何漂移",
+      "style": "geometry",
+      "tier": "medium",
+      "fps": 30,
+      "palette": [
+        "#0f172a",
+        "#38bdf8",
+        "#a78bfa",
+        "#f472b6"
+      ],
+      "seed": 127,
+      "file": "geometry-drift.html"
+    }
+  ]
+}

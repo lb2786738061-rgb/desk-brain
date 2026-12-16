@@ -1,0 +1,23 @@
+{
+  "id": "notify-soft",
+  "name": "Notify Soft",
+  "kind": "sound",
+  "style": "notify",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "triangle",
+      "frequencyHz": 784,
+      "startSec": 0.0,
+      "durationSec": 0.18,
+      "gain": 0.22
+    },
+    {
+      "waveform": "triangle",
+      "frequencyHz": 1175,
+      "startSec": 0.12,
+      "durationSec": 0.24,
+      "gain": 0.16
+    }
+  ]
+}

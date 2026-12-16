@@ -1,0 +1,12 @@
+{
+  "id": "sakura-petal",
+  "name": "Sakura Petal",
+  "variables": {
+    "--widget-bg": "linear-gradient(135deg,rgba(249,168,212,.55),rgba(255,241,242,.45))",
+    "--widget-text": "#500724",
+    "--widget-blur": "22px",
+    "--widget-radius": "26px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "neon-pointer",
+  "name": "Neon Pointer",
+  "kind": "cursor-set",
+  "colors": {
+    "fill": "#0a0a1f",
+    "stroke": "#22d3ee",
+    "accent": "#f472b6"
+  },
+  "cursors": [
+    {
+      "role": "arrow",
+      "path": "cursors/neon-pointer/arrow.svg",
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    {
+      "role": "pointer",
+      "path": "cursors/neon-pointer/pointer.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "text",
+      "path": "cursors/neon-pointer/text.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "busy",
+      "path": "cursors/neon-pointer/busy.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "move",
+      "path": "cursors/neon-pointer/move.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    }
+  ]
+}

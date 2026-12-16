@@ -1,0 +1,12 @@
+{
+  "id": "ocean-wave",
+  "name": "Ocean Wave",
+  "variables": {
+    "--widget-bg": "linear-gradient(160deg,rgba(3,105,161,.6),rgba(34,211,238,.4))",
+    "--widget-text": "#e0f2fe",
+    "--widget-blur": "26px",
+    "--widget-radius": "20px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

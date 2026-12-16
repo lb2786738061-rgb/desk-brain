@@ -1,7 +1,7 @@
 ; DeskBrain installer (Inno Setup 6). Build the exe first with
 ; packaging/build-windows.ps1, then compile this script with ISCC.
 #define AppName "DeskBrain"
-#define AppVersion "0.2.0"
+#define AppVersion "0.3.0"
 #define AppExe "desk-brain.exe"
 
 [Setup]

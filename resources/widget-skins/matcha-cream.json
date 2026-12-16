@@ -1,0 +1,12 @@
+{
+  "id": "matcha-cream",
+  "name": "Matcha Cream",
+  "variables": {
+    "--widget-bg": "rgba(242,247,232,0.72)",
+    "--widget-text": "#26351a",
+    "--widget-blur": "24px",
+    "--widget-radius": "20px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

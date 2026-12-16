@@ -1,0 +1,23 @@
+{
+  "id": "screenshot",
+  "name": "Screenshot",
+  "kind": "sound",
+  "style": "system",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "square",
+      "frequencyHz": 1568,
+      "startSec": 0.0,
+      "durationSec": 0.05,
+      "gain": 0.1
+    },
+    {
+      "waveform": "square",
+      "frequencyHz": 2093,
+      "startSec": 0.05,
+      "durationSec": 0.07,
+      "gain": 0.1
+    }
+  ]
+}

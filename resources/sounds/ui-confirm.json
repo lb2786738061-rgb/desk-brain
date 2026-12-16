@@ -1,0 +1,23 @@
+{
+  "id": "ui-confirm",
+  "name": "UI Confirm",
+  "kind": "sound",
+  "style": "ui",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "sine",
+      "frequencyHz": 659,
+      "startSec": 0.0,
+      "durationSec": 0.1,
+      "gain": 0.2
+    },
+    {
+      "waveform": "sine",
+      "frequencyHz": 988,
+      "startSec": 0.08,
+      "durationSec": 0.14,
+      "gain": 0.2
+    }
+  ]
+}

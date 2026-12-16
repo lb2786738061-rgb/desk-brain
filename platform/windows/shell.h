@@ -2,6 +2,7 @@
 // Windows shell surfaces. State/logic lives in core (unit-tested on Linux);
 // this layer owns HWNDs, painting and Win32 calls only.
 #include "deskbrain/display_layout.h"
+#include "deskbrain/dynamic_wallpaper.h"
 #include "deskbrain/settings.h"
 #include "deskbrain/taskbar_policy.h"
 #include <functional>
@@ -78,9 +79,29 @@ bool SaveSettings(const settings::Settings& settings);
 bool AutostartEnabled();
 bool SetAutostart(bool enabled);
 
+// Static wallpaper via documented SystemParametersInfo, plus dynamic
+// (HTML+Canvas scene) hosting under the desktop icons: the host window is
+// parented to Explorer's WorkerW (Progman 0x052C spawn + SHELLDLL_DefView
+// sibling search, falling back to Progman itself), rendered with WebView2
+// when its loader is present and falling back to the static wallpaper when
+// it is not or anything fails. Playback follows core dynamic_wallpaper
+// policy: fullscreen app / lock screen pause, battery degrades fps.
+// NOT yet verified on a real Windows desktop (batch 3).
 class WallpaperHost {
 public:
+    enum class Mode { None, DynamicWebView2, StaticFallback };
     bool SetWallpaper(const std::string& imagePath);
+    bool StartDynamic(const std::string& sceneHtmlPath,
+                      const std::string& fallbackImagePath,
+                      const dynamic_wallpaper::Scene& scene,
+                      const dynamic_wallpaper::Preferences& prefs);
+    void StopDynamic();
+    Mode CurrentMode() const { return mode_; }
+    ~WallpaperHost();
+private:
+    struct Impl;
+    Impl* impl_ = nullptr;
+    Mode mode_ = Mode::None;
 };
 class DynamicIsland {
 public:

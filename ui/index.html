@@ -45,6 +45,7 @@
     <nav class="panel-tabs" role="tablist">
       <button data-tab="launchpad" class="active">启动台</button>
       <button data-tab="wallpapers">壁纸</button>
+      <button data-tab="dynamic">动态壁纸</button>
       <button data-tab="themes">主题</button>
       <button data-tab="settings">设置</button>
     </nav>
@@ -55,7 +56,14 @@
       </div>
       <div class="tab-page" id="tab-wallpapers">
         <div class="wall-grid" id="wallGrid"></div>
-        <p class="hint">内置 36 张程序化 SVG 壁纸，离线可用，见 resources/catalog.json。</p>
+        <p class="hint">内置 76 张程序化 SVG 壁纸（19 种风格），离线可用，见 resources/catalog.json。</p>
+      </div>
+      <div class="tab-page" id="tab-dynamic">
+        <div class="dyn-preview"><iframe id="dynFrame" title="动态壁纸预览"
+          src="../resources/dynamic-wallpapers/aurora-flow.html?fps=30"></iframe></div>
+        <div class="dyn-grid" id="dynGrid"></div>
+        <p class="hint">12 个动态场景（HTML+Canvas，离线自包含）。正式版宿主到桌面图标层之下，
+          全屏应用/锁屏自动暂停，电池供电自动降帧（core/dynamic_wallpaper 策略）。</p>
       </div>
       <div class="tab-page" id="tab-themes">
         <div class="theme-grid" id="themeGrid"></div>

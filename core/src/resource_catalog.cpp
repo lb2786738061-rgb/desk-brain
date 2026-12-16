@@ -7,6 +7,9 @@ Kind ParseKind(const std::string& text) {
     if (text == "icon") return Kind::Icon;
     if (text == "theme") return Kind::Theme;
     if (text == "widget-skin") return Kind::WidgetSkin;
+    if (text == "cursor") return Kind::Cursor;
+    if (text == "sound") return Kind::Sound;
+    if (text == "dynamic-wallpaper") return Kind::DynamicWallpaper;
     return Kind::Unknown;
 }
 std::string KindName(Kind kind) {
@@ -15,6 +18,9 @@ std::string KindName(Kind kind) {
         case Kind::Icon: return "icon";
         case Kind::Theme: return "theme";
         case Kind::WidgetSkin: return "widget-skin";
+        case Kind::Cursor: return "cursor";
+        case Kind::Sound: return "sound";
+        case Kind::DynamicWallpaper: return "dynamic-wallpaper";
         default: return "unknown";
     }
 }

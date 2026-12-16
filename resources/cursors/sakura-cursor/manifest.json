@@ -1,0 +1,52 @@
+{
+  "id": "sakura-cursor",
+  "name": "Sakura Cursor",
+  "kind": "cursor-set",
+  "colors": {
+    "fill": "#fff1f2",
+    "stroke": "#be185d",
+    "accent": "#f9a8d4"
+  },
+  "cursors": [
+    {
+      "role": "arrow",
+      "path": "cursors/sakura-cursor/arrow.svg",
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    {
+      "role": "pointer",
+      "path": "cursors/sakura-cursor/pointer.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "text",
+      "path": "cursors/sakura-cursor/text.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "busy",
+      "path": "cursors/sakura-cursor/busy.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "move",
+      "path": "cursors/sakura-cursor/move.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "dock-pop",
+  "name": "Dock Pop",
+  "kind": "sound",
+  "style": "dock",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "sine",
+      "frequencyHz": 440,
+      "startSec": 0.0,
+      "durationSec": 0.06,
+      "gain": 0.16
+    },
+    {
+      "waveform": "sine",
+      "frequencyHz": 660,
+      "startSec": 0.05,
+      "durationSec": 0.08,
+      "gain": 0.14
+    }
+  ]
+}

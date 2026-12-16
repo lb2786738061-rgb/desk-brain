@@ -157,3 +157,35 @@ setInterval(() => {
   progress = (progress + 1) % 100;
   $("#progressBar").style.width = progress + "%";
 }, 500);
+
+// Dynamic wallpapers: 12 self-contained scenes under
+// resources/dynamic-wallpapers/ (manifest mirrors core policy tiers).
+const DYNAMIC_SCENES = [
+  ["aurora-flow", "极光流动", "medium", 30, "linear-gradient(140deg,#04121f,#134e4a 60%,#2dd4bf)"],
+  ["starfield-particles", "星空粒子", "low", 30, "linear-gradient(140deg,#050816,#312e81 60%,#818cf8)"],
+  ["rain-glass", "雨滴玻璃", "medium", 30, "linear-gradient(140deg,#0b1c2c,#075985 60%,#7dd3fc)"],
+  ["fluid-gradient", "流体渐变", "low", 24, "linear-gradient(140deg,#12082b,#7c5cff 60%,#f472b6)"],
+  ["contour-breath", "等高线呼吸", "low", 24, "linear-gradient(140deg,#071a12,#065f46 60%,#a3e635)"],
+  ["neon-grid", "霓虹网格", "medium", 30, "linear-gradient(140deg,#070714,#9d174d 60%,#22d3ee)"],
+  ["sakura-fall", "樱花飘落", "medium", 30, "linear-gradient(140deg,#1d0f24,#9d174d 60%,#f9a8d4)"],
+  ["ocean-waves", "海洋波浪", "low", 24, "linear-gradient(140deg,#032636,#0369a1 60%,#22d3ee)"],
+  ["clock-orbit", "时钟星轨", "low", 30, "linear-gradient(140deg,#0a0f24,#3730a3 60%,#facc15)"],
+  ["pixel-rain", "像素雨", "high", 30, "linear-gradient(140deg,#03140c,#14532d 60%,#22c55e)"],
+  ["fire-embers", "火焰余烬", "high", 30, "linear-gradient(140deg,#1c0703,#9a3412 60%,#f97316)"],
+  ["geometry-drift", "几何漂移", "medium", 30, "linear-gradient(140deg,#0f172a,#1e3a8a 60%,#a78bfa)"],
+];
+const TIER_LABEL = { low: "低功耗", medium: "均衡", high: "高性能" };
+$("#dynGrid").innerHTML = DYNAMIC_SCENES.map(([id, name, tier, fps, bg], i) =>
+  `<div class="dyn-card${i === 0 ? " active" : ""}" data-i="${i}" style="background:${bg}">` +
+  `<div class="dyn-name">${name}</div>` +
+  `<span class="dyn-badge tier-${tier}">${TIER_LABEL[tier]}</span>` +
+  `<span class="dyn-badge">${fps} fps</span></div>`).join("");
+$("#dynGrid").addEventListener("click", (e) => {
+  const el = e.target.closest(".dyn-card");
+  if (!el) return;
+  const [id, name, , fps] = DYNAMIC_SCENES[+el.dataset.i];
+  document.querySelectorAll(".dyn-card").forEach((c) =>
+    c.classList.toggle("active", c === el));
+  $("#dynFrame").src = `../resources/dynamic-wallpapers/${id}.html?fps=${fps}`;
+  $("#islandText").textContent = "DeskBrain · 动态壁纸 " + name;
+});

@@ -1,0 +1,52 @@
+{
+  "id": "glass-arrow",
+  "name": "Glass Arrow",
+  "kind": "cursor-set",
+  "colors": {
+    "fill": "#ffffff",
+    "stroke": "#1e293b",
+    "accent": "#7c5cff"
+  },
+  "cursors": [
+    {
+      "role": "arrow",
+      "path": "cursors/glass-arrow/arrow.svg",
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    {
+      "role": "pointer",
+      "path": "cursors/glass-arrow/pointer.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "text",
+      "path": "cursors/glass-arrow/text.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "busy",
+      "path": "cursors/glass-arrow/busy.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    {
+      "role": "move",
+      "path": "cursors/glass-arrow/move.svg",
+      "hotspot": [
+        12,
+        12
+      ]
+    }
+  ]
+}

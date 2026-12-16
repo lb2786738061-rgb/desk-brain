@@ -2,15 +2,21 @@
 """DeskBrain resource generator. Deterministic (fixed seed), stdlib only.
 
 Generates, under resources/:
-  wallpapers/  36 procedural SVG wallpapers (1920x1080 viewBox, 9 styles)
-  icons/       48 hand-drawn-style line SVG icons
-  themes/      12 theme JSON files (tokens match core theme module)
-  widget-skins/ 8 widget skin JSON files
+  wallpapers/  76 procedural SVG wallpapers (1920x1080 viewBox, 19 styles)
+  icons/       96 hand-drawn-style line SVG icons
+  themes/      24 theme JSON files (tokens match core theme module)
+  widget-skins/ 16 widget skin JSON files
+  cursors/     4 cursor sets (SVG + manifest)
+  sounds/      8 WebAudio synth recipes (JSON, no binary audio)
+  dynamic-wallpapers/ 12 self-contained HTML+Canvas animated scenes
   catalog.json full manifest with sha256 + byte counts, validated on write
 All assets are self-generated; no third-party artwork.
 """
-import hashlib, json, math, random
+import hashlib, json, math, random, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dynamic_scenes
+import resource_pack_v3 as v3
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "resources"
@@ -282,6 +288,85 @@ def main():
         write(RES / "widget-skins" / f"{sid}.json", json.dumps(skin, indent=2, ensure_ascii=False) + "\n")
         add(f"skin-{sid}", "widget-skin", f"widget-skins/{sid}.json", "glass", bg)
 
+
+    # ---- Batch 3 expansion (appended after batch-1/2 assets so their
+    # hashes stay stable; new assets use their own fixed-seed streams). ----
+    rng3 = random.Random(20261217)
+    for si, (style, fn) in enumerate(v3.WALLPAPER_STYLES_V3):
+        for variant in range(4):
+            palette = PALETTES[(si * 4 + variant + 3) % len(PALETTES)]
+            name = f"{style}-{variant+1:02d}"
+            write(RES / "wallpapers" / f"{name}.svg",
+                  fn(palette, random.Random(rng3.random())))
+            add(name, "wallpaper", f"wallpapers/{name}.svg", style, ",".join(palette))
+
+    for name, inner in v3.ICONS_V3.items():
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
+               f'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+               f'stroke-linejoin="round">{inner}</svg>\n')
+        write(RES / "icons" / f"{name}.svg", svg)
+        add(f"icon-{name}", "icon", f"icons/{name}.svg", "line", "currentColor")
+
+    for tid, name, dark, accent, accent2, bg, surface, text in v3.THEMES_V3:
+        theme = {"id": tid, "name": name, "dark": dark, "tokens": {
+            "accent": accent, "accent-2": accent2, "background": bg, "surface": surface,
+            "surface-glass": "rgba(21,27,49,0.55)" if dark else "rgba(255,255,255,0.6)",
+            "text": text, "text-muted": "#9aa4c7" if dark else "#64748b",
+            "border": "#2a3357" if dark else "#e2e8f0",
+            "success": "#34d399", "warning": "#fbbf24", "danger": "#f87171",
+            "radius": "18px", "blur": "24px",
+            "shadow": "0 18px 50px rgba(0,0,0,0.45)" if dark else "0 18px 50px rgba(15,23,42,0.16)"}}
+        write(RES / "themes" / f"{tid}.json", json.dumps(theme, indent=2, ensure_ascii=False) + "\n")
+        add(f"theme-{tid}", "theme", f"themes/{tid}.json", "dark" if dark else "light",
+            f"{accent},{accent2},{bg}")
+
+    for sid, name, bg, text, blur, radius in v3.SKINS_V3:
+        skin = {"id": sid, "name": name, "variables": {
+            "--widget-bg": bg, "--widget-text": text, "--widget-blur": blur,
+            "--widget-radius": radius, "--widget-border": "rgba(255,255,255,0.18)",
+            "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"}}
+        write(RES / "widget-skins" / f"{sid}.json", json.dumps(skin, indent=2, ensure_ascii=False) + "\n")
+        add(f"skin-{sid}", "widget-skin", f"widget-skins/{sid}.json", "glass", bg)
+
+    for cid, name, fill, stroke, accent in v3.CURSOR_SETS:
+        files = []
+        for shape, body in v3.CURSOR_SHAPES.items():
+            svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
+                   'width="32" height="32">'
+                   + body.format(fill=fill, stroke=stroke, accent=accent) + "</svg>\n")
+            write(RES / "cursors" / cid / f"{shape}.svg", svg)
+            files.append({"role": shape, "path": f"cursors/{cid}/{shape}.svg",
+                          "hotspot": [4, 3] if shape == "arrow" else [12, 12]})
+        manifest = {"id": cid, "name": name, "kind": "cursor-set",
+                    "colors": {"fill": fill, "stroke": stroke, "accent": accent},
+                    "cursors": files}
+        write(RES / "cursors" / cid / "manifest.json",
+              json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+        add(f"cursor-{cid}", "cursor", f"cursors/{cid}/manifest.json", "cursor-set",
+            f"{fill},{stroke},{accent}")
+
+    for sid, name, style, notes in v3.SOUNDS:
+        recipe = {"id": sid, "name": name, "kind": "sound", "style": style,
+                  "render": "webaudio-oscillator",
+                  "notes": [{"waveform": w, "frequencyHz": f, "startSec": t,
+                             "durationSec": d, "gain": g} for w, f, t, d, g in notes]}
+        write(RES / "sounds" / f"{sid}.json",
+              json.dumps(recipe, indent=2, ensure_ascii=False) + "\n")
+        add(f"sound-{sid}", "sound", f"sounds/{sid}.json", style, "webaudio")
+
+    scene_manifests = []
+    for scene in dynamic_scenes.SCENES:
+        manifest = dynamic_scenes.scene_manifest(scene)
+        scene_manifests.append(manifest)
+        write(RES / "dynamic-wallpapers" / manifest["file"],
+              dynamic_scenes.scene_html(scene))
+        add(f"dynamic-{manifest['id']}", "dynamic-wallpaper",
+            f"dynamic-wallpapers/{manifest['file']}", manifest["style"],
+            ",".join(manifest["palette"]))
+    write(RES / "dynamic-wallpapers" / "manifest.json",
+          json.dumps({"version": 1, "scenes": scene_manifests},
+                     indent=2, ensure_ascii=False) + "\n")
+
     entries.sort(key=lambda e: (e["kind"], e["id"]))
     catalog = {"version": 1, "generatedBy": "tools/generate_resources.py", "entries": entries}
     write(RES / "catalog.json", json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
@@ -294,6 +379,8 @@ def main():
         data = (RES / e["path"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == e["sha256"], e["path"]
         assert len(data) == e["bytes"], e["path"]
+        if e["path"].endswith(".json"):
+            json.loads(data.decode("utf-8"))
     counts = {}
     for e in entries:
         counts[e["kind"]] = counts.get(e["kind"], 0) + 1

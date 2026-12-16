@@ -1,0 +1,23 @@
+{
+  "id": "ui-cancel",
+  "name": "UI Cancel",
+  "kind": "sound",
+  "style": "ui",
+  "render": "webaudio-oscillator",
+  "notes": [
+    {
+      "waveform": "sine",
+      "frequencyHz": 523,
+      "startSec": 0.0,
+      "durationSec": 0.1,
+      "gain": 0.18
+    },
+    {
+      "waveform": "sine",
+      "frequencyHz": 392,
+      "startSec": 0.08,
+      "durationSec": 0.14,
+      "gain": 0.18
+    }
+  ]
+}

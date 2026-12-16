@@ -1,0 +1,12 @@
+{
+  "id": "desert-sand",
+  "name": "Desert Sand",
+  "variables": {
+    "--widget-bg": "linear-gradient(150deg,rgba(245,158,11,.5),rgba(239,68,68,.35))",
+    "--widget-text": "#431407",
+    "--widget-blur": "18px",
+    "--widget-radius": "18px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}
