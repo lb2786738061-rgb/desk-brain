@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "minDeskBrain": "0.6.0",
+  "id": "com.deskbrain.living-sky",
+  "name": "活天空动态壁纸包",
+  "type": "dynamic",
+  "description": "极光流动 + 樱花飘落 2 个动态场景。",
+  "preview": "preview.svg",
+  "permissions": []
+}

@@ -1,0 +1,12 @@
+{
+  "id": "aurora",
+  "name": "Aurora",
+  "variables": {
+    "--widget-bg": "linear-gradient(135deg,rgba(124,92,255,.55),rgba(45,212,191,.45))",
+    "--widget-text": "#ffffff",
+    "--widget-blur": "28px",
+    "--widget-radius": "22px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

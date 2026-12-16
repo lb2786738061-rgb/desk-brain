@@ -1,0 +1,12 @@
+{
+  "id": "candy",
+  "name": "Candy",
+  "variables": {
+    "--widget-bg": "linear-gradient(135deg,rgba(244,114,182,.5),rgba(251,191,36,.5))",
+    "--widget-text": "#3b0764",
+    "--widget-blur": "22px",
+    "--widget-radius": "24px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

@@ -406,3 +406,87 @@ $("#orgUndo").addEventListener("click", () => {
   $("#orgPlan").innerHTML = "<span class=\"hint\">已撤销，桌面恢复整理前状态。</span>";
   renderOrganizer();
 });
+
+// Local store (batch 6): offline catalog demo mirroring store/catalog.json
+// and core pack_manager search/filter. Ratings/downloads are sample data.
+const STORE = [
+  { id: "com.deskbrain.carbon-lime", name: "碳黑青柠主题", author: "DeskBrain", type: "theme", typeLabel: "主题", category: "精选包", tags: ["深色", "青柠"], rating: 4.8, downloads: 8200, size: "1.8 KB", desc: "深色碳黑底 + 青柠强调色，DeskBrain 标志性配色。", color: "linear-gradient(140deg,#111827,#3f6212)", permissions: [] },
+  { id: "com.deskbrain.aurora-walls", name: "极光壁纸包", author: "DeskBrain", type: "wallpaper", typeLabel: "壁纸", category: "精选包", tags: ["极光", "自然"], rating: 4.9, downloads: 9100, size: "46 KB", desc: "4 张极光风格 SVG 壁纸（1920×1080）。", color: "linear-gradient(140deg,#0f766e,#312e81)", permissions: [] },
+  { id: "com.deskbrain.essential-icons", name: "常用图标包", author: "DeskBrain", type: "icons", typeLabel: "图标", category: "精选包", tags: ["描边", "常用"], rating: 4.6, downloads: 5400, size: "7.8 KB", desc: "12 个统一描边风格常用图标。", color: "linear-gradient(140deg,#1e293b,#7c5cff)", permissions: [] },
+  { id: "com.deskbrain.glass-skins", name: "玻璃组件皮肤包", author: "DeskBrain", type: "widget-skin", typeLabel: "组件皮肤", category: "精选包", tags: ["玻璃", "极光"], rating: 4.7, downloads: 4300, size: "2.9 KB", desc: "极光、糖果、赛博网格 3 套组件皮肤。", color: "linear-gradient(140deg,#164e63,#be185d)", permissions: [] },
+  { id: "com.deskbrain.living-sky", name: "活天空动态壁纸包", author: "DeskBrain", type: "dynamic", typeLabel: "动态壁纸", category: "精选包", tags: ["极光", "樱花"], rating: 4.9, downloads: 7600, size: "21 KB", desc: "极光流动 + 樱花飘落 2 个动态场景。", color: "linear-gradient(140deg,#134e4a,#9d174d)", permissions: [] },
+  { id: "com.deskbrain.desk-starter", name: "桌面入门综合包", author: "DeskBrain", type: "bundle", typeLabel: "综合包", category: "精选包", tags: ["主题", "壁纸", "组件"], rating: 4.8, downloads: 6800, size: "18 KB", desc: "主题 + 壁纸 + 图标 + 时钟组件，一包配齐。", color: "linear-gradient(140deg,#111827,#0f766e)", permissions: [] },
+  { id: "com.deskbrain.clock", name: "时钟组件", author: "DeskBrain", type: "bundle", typeLabel: "综合包", category: "组件", tags: ["widget", "时钟"], rating: 4.7, downloads: 3900, size: "6 KB", desc: "内置组件插件，大字时钟与日期。", color: "linear-gradient(140deg,#334155,#0ea5e9)", permissions: [] },
+  { id: "builtin.theme-deep-ocean", name: "深海主题", author: "DeskBrain", type: "theme", typeLabel: "主题", category: "主题", tags: ["深海", "蓝色"], rating: 4.5, downloads: 2100, size: "1.2 KB", desc: "内置主题，离线可用。", color: "linear-gradient(140deg,#071a2e,#38bdf8)", permissions: [] },
+];
+const STORE_FILTERS = [["", "全部"], ["theme", "主题"], ["wallpaper", "壁纸"],
+  ["icons", "图标"], ["widget-skin", "组件皮肤"], ["dynamic", "动态壁纸"],
+  ["bundle", "综合包"]];
+let storeFilter = "";
+const storeInstalled = new Set();
+function renderStore() {
+  const query = $("#storeSearch").value.trim().toLowerCase();
+  $("#storeFilters").innerHTML = STORE_FILTERS.map(([value, label]) =>
+    `<button class="store-filter${storeFilter === value ? " active" : ""}" data-filter="${value}">${label}</button>`).join("");
+  const hits = STORE.filter((item) =>
+    (!storeFilter || item.type === storeFilter) &&
+    (!query || [item.name, item.author, item.desc, ...item.tags]
+      .some((text) => text.toLowerCase().includes(query))));
+  $("#storeGrid").innerHTML = hits.length ? hits.map((item) => `
+    <article class="store-card" data-id="${item.id}">
+      <div class="store-preview" style="background:${item.color}">${item.typeLabel}</div>
+      <strong>${item.name}</strong>
+      <span class="hint">${item.author} · ★ ${item.rating} · 下载 ${item.downloads}（示例）· ${item.size}</span>
+      <span class="hint">${item.permissions.length ? "权限：" + item.permissions.join("、") : "零权限"}</span>
+      <div class="store-actions">
+        <button class="widget-add" data-detail="${item.id}">详情</button>
+        <button class="widget-add" data-install="${item.id}">${storeInstalled.has(item.id) ? "卸载" : "安装"}</button>
+      </div>
+    </article>`).join("")
+    : "<p class=\"hint\">没有匹配的条目。</p>";
+}
+$("#storeSearch").addEventListener("input", renderStore);
+$("#storeFilters").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-filter]");
+  if (!btn) return;
+  storeFilter = btn.dataset.filter;
+  renderStore();
+});
+$("#storeGrid").addEventListener("click", (e) => {
+  const detail = e.target.closest("[data-detail]");
+  const install = e.target.closest("[data-install]");
+  if (detail) {
+    const item = STORE.find((x) => x.id === detail.dataset.detail);
+    $("#storeDetail").innerHTML =
+      `<strong>${item.name}</strong>（${item.id}）<p>${item.desc}</p>` +
+      `<span class="hint">分类 ${item.category} · 标签 ${item.tags.join("、")} · ` +
+      `${item.permissions.length ? "声明权限：" + item.permissions.join("、") : "零权限"} · 本地包，无服务器下载</span>`;
+  }
+  if (install) {
+    const id = install.dataset.install;
+    if (storeInstalled.has(id)) storeInstalled.delete(id);
+    else storeInstalled.add(id);
+    renderStore();
+  }
+});
+renderStore();
+// Import validation demo: same verdicts core pack_manager would give.
+$("#importGood").addEventListener("click", () => {
+  $("#importReport").innerHTML =
+    "<strong>校验报告：碳黑青柠主题 v1.0.0</strong><ul>" +
+    "<li>路径安全：2 个内容文件均为相对路径 ✓</li>" +
+    "<li>SHA-256：全部匹配 ✓</li><li>权限：零权限 ✓</li>" +
+    "<li>判定：首次安装 → 已安装到 packs/com.deskbrain.carbon-lime（演示）</li></ul>";
+});
+$("#importEvil").addEventListener("click", () => {
+  $("#importReport").innerHTML =
+    "<strong>校验报告：evil.dbpack</strong><ul>" +
+    "<li>拒绝：不安全的内容路径: ../evil.txt</li>" +
+    "<li>拒绝：不安全的内容路径: C:/Windows/evil.dll</li>" +
+    "<li>判定：整包拒绝，未写入任何文件</li></ul>";
+});
+$("#exportTheme").addEventListener("click", () => {
+  $("#importReport").innerHTML =
+    "<span class=\"hint\">已导出当前主题为 carbon-lime-theme.dbpack（演示）；" +
+    "正式版由 pack_import 写出 stored zip，可用 tools/pack_tool.py verify 校验。</span>";
+});

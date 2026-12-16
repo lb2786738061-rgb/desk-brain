@@ -4,6 +4,7 @@
 #include "deskbrain/desktop_organizer.h"
 #include "deskbrain/display_layout.h"
 #include "deskbrain/dynamic_island.h"
+#include "deskbrain/pack_manager.h"
 #include "deskbrain/dynamic_wallpaper.h"
 #include "deskbrain/plugin_registry.h"
 #include "deskbrain/widget_layout.h"
@@ -201,4 +202,41 @@ private:
     struct Impl;
     Impl* impl_ = nullptr;
 };
+
+// Resource packs + local store (batch 6, docs/PACK_FORMAT.md). Offline
+// only: a .dbpack is a zip file the user picks or drops in; the catalog
+// is a local file, there is no server. Import flow: Inspect (parse +
+// core validation + SHA-256 of every entry, nothing written) -> show
+// the report incl. bundle permissions -> Install into
+// %APPDATA%/DeskBrain/packs/<id> via a staging directory, registry
+// persisted next to it. Stored zip entries only (pack_tool.py writes
+// those); other compression is refused explicitly, never half-read.
+// NOT yet verified on a real Windows desktop.
+struct PackImportReport {
+    bool ok = false;
+    std::string packId, name, version, type;
+    std::vector<std::string> problems;    // empty when ok
+    std::vector<std::string> permissions; // bundle widget permissions
+    std::string decision;                 // install/upgrade/conflict/...
+    std::string installedPath;            // set after Install
+};
+class PackImporter {
+public:
+    PackImportReport Inspect(const std::wstring& dbpackPath);
+    PackImportReport Install(const std::wstring& dbpackPath,
+                             bool allowDowngrade = false);
+    bool Uninstall(const std::string& packId); // dir + registry, clean
+    std::vector<packs::InstalledPack> Installed();
+    // Export the current theme as a theme .dbpack (stored zip).
+    bool ExportCurrentTheme(const std::wstring& destDbpack,
+                            const std::string& themeId,
+                            const std::string& themeName,
+                            const std::string& themeJson);
+};
+// File picker (comdlg32) filtered to *.dbpack; empty when cancelled.
+std::wstring PickPackFile(void* ownerHwnd);
+// Drag-and-drop: enable on a window, then pull .dbpack paths from the
+// WM_DROPFILES handle (HDROP passed as void* to keep windows.h out).
+void EnablePackDrop(void* hwnd);
+std::vector<std::wstring> DroppedPackPaths(void* hDrop);
 } // namespace deskbrain::platform::windows

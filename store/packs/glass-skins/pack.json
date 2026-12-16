@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "minDeskBrain": "0.6.0",
+  "id": "com.deskbrain.glass-skins",
+  "name": "玻璃组件皮肤包",
+  "type": "widget-skin",
+  "description": "极光、糖果、赛博网格 3 套组件皮肤。",
+  "preview": "preview.svg",
+  "permissions": []
+}

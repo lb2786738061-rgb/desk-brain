@@ -171,3 +171,11 @@ html[data-theme="light"] .org-fence,html[data-theme="light"] .org-loose{backgrou
 .org-plan{margin-top:12px;font-size:13px}
 .org-plan li{margin:4px 0;color:var(--db-text-muted)}
 .org-plan code{color:var(--db-text)}
+.store-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.store-filter{padding:6px 14px;border-radius:999px;border:1px solid var(--db-border);background:transparent;color:inherit;cursor:pointer}
+.store-filter.active{background:var(--db-accent,#7c5cff);color:#fff}
+.store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.store-card{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;border:1px solid var(--db-border)}
+.store-preview{display:flex;align-items:center;justify-content:center;height:90px;border-radius:12px;color:#fff;font-weight:600}
+.store-actions{display:flex;gap:8px}
+.store-detail{margin:12px 0}

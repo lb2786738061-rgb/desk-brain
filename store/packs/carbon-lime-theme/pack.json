@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "minDeskBrain": "0.6.0",
+  "id": "com.deskbrain.carbon-lime",
+  "name": "碳黑青柠主题",
+  "type": "theme",
+  "description": "深色碳黑底 + 青柠强调色，DeskBrain 标志性配色。",
+  "preview": "preview.svg",
+  "permissions": []
+}

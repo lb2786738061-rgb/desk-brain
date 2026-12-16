@@ -1,0 +1,1015 @@
+{
+  "version": 1,
+  "sampleData": true,
+  "note": "本地离线目录：评分与下载量为示例数据，无服务器、无真实下载。",
+  "entries": [
+    {
+      "id": "com.deskbrain.aurora-walls",
+      "name": "极光壁纸包",
+      "author": "DeskBrain",
+      "type": "wallpaper",
+      "version": "1.0.0",
+      "description": "4 张极光风格 SVG 壁纸（1920×1080）。",
+      "category": "精选包",
+      "tags": [
+        "wallpaper",
+        "示例包"
+      ],
+      "sizeBytes": 44901,
+      "featured": true,
+      "packPath": "store/packs/aurora-wallpapers",
+      "rating": 4.4,
+      "downloads": 1814
+    },
+    {
+      "id": "com.deskbrain.carbon-lime",
+      "name": "碳黑青柠主题",
+      "author": "DeskBrain",
+      "type": "theme",
+      "version": "1.0.0",
+      "description": "深色碳黑底 + 青柠强调色，DeskBrain 标志性配色。",
+      "category": "精选包",
+      "tags": [
+        "theme",
+        "示例包"
+      ],
+      "sizeBytes": 1200,
+      "featured": true,
+      "packPath": "store/packs/carbon-lime-theme",
+      "rating": 4.1,
+      "downloads": 6871
+    },
+    {
+      "id": "com.deskbrain.desk-starter",
+      "name": "桌面入门综合包",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "主题 + 壁纸 + 图标 + 时钟组件，一包配齐。时钟组件零权限。",
+      "category": "精选包",
+      "tags": [
+        "bundle",
+        "示例包"
+      ],
+      "sizeBytes": 15964,
+      "featured": true,
+      "packPath": "store/packs/desk-starter-bundle",
+      "rating": 4.2,
+      "downloads": 3242
+    },
+    {
+      "id": "com.deskbrain.essential-icons",
+      "name": "常用图标包",
+      "author": "DeskBrain",
+      "type": "icons",
+      "version": "1.0.0",
+      "description": "12 个统一描边风格常用图标。",
+      "category": "精选包",
+      "tags": [
+        "icons",
+        "示例包"
+      ],
+      "sizeBytes": 4343,
+      "featured": true,
+      "packPath": "store/packs/essential-icons",
+      "rating": 4.6,
+      "downloads": 4876
+    },
+    {
+      "id": "com.deskbrain.glass-skins",
+      "name": "玻璃组件皮肤包",
+      "author": "DeskBrain",
+      "type": "widget-skin",
+      "version": "1.0.0",
+      "description": "极光、糖果、赛博网格 3 套组件皮肤。",
+      "category": "精选包",
+      "tags": [
+        "widget-skin",
+        "示例包"
+      ],
+      "sizeBytes": 1716,
+      "featured": true,
+      "packPath": "store/packs/glass-skins",
+      "rating": 4.8,
+      "downloads": 1058
+    },
+    {
+      "id": "com.deskbrain.living-sky",
+      "name": "活天空动态壁纸包",
+      "author": "DeskBrain",
+      "type": "dynamic",
+      "version": "1.0.0",
+      "description": "极光流动 + 樱花飘落 2 个动态场景。",
+      "category": "精选包",
+      "tags": [
+        "dynamic",
+        "示例包"
+      ],
+      "sizeBytes": 20369,
+      "featured": true,
+      "packPath": "store/packs/living-sky-dynamic",
+      "rating": 4.4,
+      "downloads": 1884
+    },
+    {
+      "id": "builtin.theme-abstract-sculpture",
+      "name": "theme-abstract-sculpture",
+      "author": "DeskBrain",
+      "type": "theme",
+      "version": "1.0.0",
+      "description": "内置主题（dark），离线可用。",
+      "category": "主题",
+      "tags": [
+        "theme",
+        "dark"
+      ],
+      "sizeBytes": 492,
+      "packPath": "resources/themes/abstract-sculpture.json",
+      "rating": 4.1,
+      "downloads": 381,
+      "featured": false
+    },
+    {
+      "id": "builtin.theme-carbon-lime",
+      "name": "theme-carbon-lime",
+      "author": "DeskBrain",
+      "type": "theme",
+      "version": "1.0.0",
+      "description": "内置主题（dark），离线可用。",
+      "category": "主题",
+      "tags": [
+        "theme",
+        "dark"
+      ],
+      "sizeBytes": 478,
+      "packPath": "resources/themes/carbon-lime.json",
+      "rating": 4.0,
+      "downloads": 8770,
+      "featured": false
+    },
+    {
+      "id": "builtin.theme-cyber-city",
+      "name": "theme-cyber-city",
+      "author": "DeskBrain",
+      "type": "theme",
+      "version": "1.0.0",
+      "description": "内置主题（dark），离线可用。",
+      "category": "主题",
+      "tags": [
+        "theme",
+        "dark"
+      ],
+      "sizeBytes": 476,
+      "packPath": "resources/themes/cyber-city.json",
+      "rating": 4.6,
+      "downloads": 3446,
+      "featured": false
+    },
+    {
+      "id": "builtin.theme-deep-ocean",
+      "name": "theme-deep-ocean",
+      "author": "DeskBrain",
+      "type": "theme",
+      "version": "1.0.0",
+      "description": "内置主题（dark），离线可用。",
+      "category": "主题",
+      "tags": [
+        "theme",
+        "dark"
+      ],
+      "sizeBytes": 476,
+      "packPath": "resources/themes/deep-ocean.json",
+      "rating": 4.7,
+      "downloads": 6347,
+      "featured": false
+    },
+    {
+      "id": "builtin.theme-deep-sea",
+      "name": "theme-deep-sea",
+      "author": "DeskBrain",
+      "type": "theme",
+      "version": "1.0.0",
+      "description": "内置主题（dark），离线可用。",
+      "category": "主题",
+      "tags": [
+        "theme",
+        "dark"
+      ],
+      "sizeBytes": 472,
+      "packPath": "resources/themes/deep-sea.json",
+      "rating": 4.9,
+      "downloads": 5369,
+      "featured": false
+    },
+    {
+      "id": "builtin.theme-desert-dusk",
+      "name": "theme-desert-dusk",
+      "author": "DeskBrain",
+      "type": "theme",
+      "version": "1.0.0",
+      "description": "内置主题（dark），离线可用。",
+      "category": "主题",
+      "tags": [
+        "theme",
+        "dark"
+      ],
+      "sizeBytes": 478,
+      "packPath": "resources/themes/desert-dusk.json",
+      "rating": 4.0,
+      "downloads": 700,
+      "featured": false
+    },
+    {
+      "id": "builtin.abstract-sculpture-01",
+      "name": "abstract-sculpture-01",
+      "author": "DeskBrain",
+      "type": "wallpaper",
+      "version": "1.0.0",
+      "description": "内置壁纸（abstract-sculpture），离线可用。",
+      "category": "壁纸",
+      "tags": [
+        "wallpaper",
+        "abstract-sculpture"
+      ],
+      "sizeBytes": 2178,
+      "packPath": "resources/wallpapers/abstract-sculpture-01.svg",
+      "rating": 4.3,
+      "downloads": 7073,
+      "featured": false
+    },
+    {
+      "id": "builtin.abstract-sculpture-02",
+      "name": "abstract-sculpture-02",
+      "author": "DeskBrain",
+      "type": "wallpaper",
+      "version": "1.0.0",
+      "description": "内置壁纸（abstract-sculpture），离线可用。",
+      "category": "壁纸",
+      "tags": [
+        "wallpaper",
+        "abstract-sculpture"
+      ],
+      "sizeBytes": 2178,
+      "packPath": "resources/wallpapers/abstract-sculpture-02.svg",
+      "rating": 4.8,
+      "downloads": 9728,
+      "featured": false
+    },
+    {
+      "id": "builtin.abstract-sculpture-03",
+      "name": "abstract-sculpture-03",
+      "author": "DeskBrain",
+      "type": "wallpaper",
+      "version": "1.0.0",
+      "description": "内置壁纸（abstract-sculpture），离线可用。",
+      "category": "壁纸",
+      "tags": [
+        "wallpaper",
+        "abstract-sculpture"
+      ],
+      "sizeBytes": 2178,
+      "packPath": "resources/wallpapers/abstract-sculpture-03.svg",
+      "rating": 4.9,
+      "downloads": 5189,
+      "featured": false
+    },
+    {
+      "id": "builtin.abstract-sculpture-04",
+      "name": "abstract-sculpture-04",
+      "author": "DeskBrain",
+      "type": "wallpaper",
+      "version": "1.0.0",
+      "description": "内置壁纸（abstract-sculpture），离线可用。",
+      "category": "壁纸",
+      "tags": [
+        "wallpaper",
+        "abstract-sculpture"
+      ],
+      "sizeBytes": 2179,
+      "packPath": "resources/wallpapers/abstract-sculpture-04.svg",
+      "rating": 4.2,
+      "downloads": 9712,
+      "featured": false
+    },
+    {
+      "id": "builtin.aurora-01",
+      "name": "aurora-01",
+      "author": "DeskBrain",
+      "type": "wallpaper",
+      "version": "1.0.0",
+      "description": "内置壁纸（aurora），离线可用。",
+      "category": "壁纸",
+      "tags": [
+        "wallpaper",
+        "aurora"
+      ],
+      "sizeBytes": 11059,
+      "packPath": "resources/wallpapers/aurora-01.svg",
+      "rating": 4.5,
+      "downloads": 1945,
+      "featured": false
+    },
+    {
+      "id": "builtin.aurora-02",
+      "name": "aurora-02",
+      "author": "DeskBrain",
+      "type": "wallpaper",
+      "version": "1.0.0",
+      "description": "内置壁纸（aurora），离线可用。",
+      "category": "壁纸",
+      "tags": [
+        "wallpaper",
+        "aurora"
+      ],
+      "sizeBytes": 11057,
+      "packPath": "resources/wallpapers/aurora-02.svg",
+      "rating": 4.2,
+      "downloads": 5792,
+      "featured": false
+    },
+    {
+      "id": "builtin.icon-airplane-mode",
+      "name": "icon-airplane-mode",
+      "author": "DeskBrain",
+      "type": "icons",
+      "version": "1.0.0",
+      "description": "内置图标（line），离线可用。",
+      "category": "图标",
+      "tags": [
+        "icon",
+        "line"
+      ],
+      "sizeBytes": 311,
+      "packPath": "resources/icons/airplane-mode.svg",
+      "rating": 4.7,
+      "downloads": 4367,
+      "featured": false
+    },
+    {
+      "id": "builtin.icon-api",
+      "name": "icon-api",
+      "author": "DeskBrain",
+      "type": "icons",
+      "version": "1.0.0",
+      "description": "内置图标（line），离线可用。",
+      "category": "图标",
+      "tags": [
+        "icon",
+        "line"
+      ],
+      "sizeBytes": 340,
+      "packPath": "resources/icons/api.svg",
+      "rating": 4.5,
+      "downloads": 9055,
+      "featured": false
+    },
+    {
+      "id": "builtin.icon-at-sign",
+      "name": "icon-at-sign",
+      "author": "DeskBrain",
+      "type": "icons",
+      "version": "1.0.0",
+      "description": "内置图标（line），离线可用。",
+      "category": "图标",
+      "tags": [
+        "icon",
+        "line"
+      ],
+      "sizeBytes": 282,
+      "packPath": "resources/icons/at-sign.svg",
+      "rating": 4.9,
+      "downloads": 5419,
+      "featured": false
+    },
+    {
+      "id": "builtin.icon-battery",
+      "name": "icon-battery",
+      "author": "DeskBrain",
+      "type": "icons",
+      "version": "1.0.0",
+      "description": "内置图标（line），离线可用。",
+      "category": "图标",
+      "tags": [
+        "icon",
+        "line"
+      ],
+      "sizeBytes": 282,
+      "packPath": "resources/icons/battery.svg",
+      "rating": 4.9,
+      "downloads": 3519,
+      "featured": false
+    },
+    {
+      "id": "builtin.icon-bell",
+      "name": "icon-bell",
+      "author": "DeskBrain",
+      "type": "icons",
+      "version": "1.0.0",
+      "description": "内置图标（line），离线可用。",
+      "category": "图标",
+      "tags": [
+        "icon",
+        "line"
+      ],
+      "sizeBytes": 266,
+      "packPath": "resources/icons/bell.svg",
+      "rating": 4.3,
+      "downloads": 1793,
+      "featured": false
+    },
+    {
+      "id": "builtin.icon-bluetooth",
+      "name": "icon-bluetooth",
+      "author": "DeskBrain",
+      "type": "icons",
+      "version": "1.0.0",
+      "description": "内置图标（line），离线可用。",
+      "category": "图标",
+      "tags": [
+        "icon",
+        "line"
+      ],
+      "sizeBytes": 226,
+      "packPath": "resources/icons/bluetooth.svg",
+      "rating": 4.7,
+      "downloads": 5797,
+      "featured": false
+    },
+    {
+      "id": "builtin.skin-aurora",
+      "name": "skin-aurora",
+      "author": "DeskBrain",
+      "type": "widget-skin",
+      "version": "1.0.0",
+      "description": "内置组件皮肤（glass），离线可用。",
+      "category": "组件皮肤",
+      "tags": [
+        "widget-skin",
+        "glass"
+      ],
+      "sizeBytes": 346,
+      "packPath": "resources/widget-skins/aurora.json",
+      "rating": 4.5,
+      "downloads": 5775,
+      "featured": false
+    },
+    {
+      "id": "builtin.skin-candy",
+      "name": "skin-candy",
+      "author": "DeskBrain",
+      "type": "widget-skin",
+      "version": "1.0.0",
+      "description": "内置组件皮肤（glass），离线可用。",
+      "category": "组件皮肤",
+      "tags": [
+        "widget-skin",
+        "glass"
+      ],
+      "sizeBytes": 343,
+      "packPath": "resources/widget-skins/candy.json",
+      "rating": 4.0,
+      "downloads": 8470,
+      "featured": false
+    },
+    {
+      "id": "builtin.skin-cyber-grid",
+      "name": "skin-cyber-grid",
+      "author": "DeskBrain",
+      "type": "widget-skin",
+      "version": "1.0.0",
+      "description": "内置组件皮肤（glass），离线可用。",
+      "category": "组件皮肤",
+      "tags": [
+        "widget-skin",
+        "glass"
+      ],
+      "sizeBytes": 306,
+      "packPath": "resources/widget-skins/cyber-grid.json",
+      "rating": 4.5,
+      "downloads": 7465,
+      "featured": false
+    },
+    {
+      "id": "builtin.skin-desert-sand",
+      "name": "skin-desert-sand",
+      "author": "DeskBrain",
+      "type": "widget-skin",
+      "version": "1.0.0",
+      "description": "内置组件皮肤（glass），离线可用。",
+      "category": "组件皮肤",
+      "tags": [
+        "widget-skin",
+        "glass"
+      ],
+      "sizeBytes": 354,
+      "packPath": "resources/widget-skins/desert-sand.json",
+      "rating": 4.4,
+      "downloads": 4964,
+      "featured": false
+    },
+    {
+      "id": "builtin.cursor-carbon-cursor",
+      "name": "cursor-carbon-cursor",
+      "author": "DeskBrain",
+      "type": "cursor",
+      "version": "1.0.0",
+      "description": "内置光标（cursor-set），离线可用。",
+      "category": "光标",
+      "tags": [
+        "cursor",
+        "cursor-set"
+      ],
+      "sizeBytes": 860,
+      "packPath": "resources/cursors/carbon-cursor/manifest.json",
+      "rating": 4.2,
+      "downloads": 232,
+      "featured": false
+    },
+    {
+      "id": "builtin.cursor-glass-arrow",
+      "name": "cursor-glass-arrow",
+      "author": "DeskBrain",
+      "type": "cursor",
+      "version": "1.0.0",
+      "description": "内置光标（cursor-set），离线可用。",
+      "category": "光标",
+      "tags": [
+        "cursor",
+        "cursor-set"
+      ],
+      "sizeBytes": 846,
+      "packPath": "resources/cursors/glass-arrow/manifest.json",
+      "rating": 4.4,
+      "downloads": 634,
+      "featured": false
+    },
+    {
+      "id": "builtin.cursor-neon-pointer",
+      "name": "cursor-neon-pointer",
+      "author": "DeskBrain",
+      "type": "cursor",
+      "version": "1.0.0",
+      "description": "内置光标（cursor-set），离线可用。",
+      "category": "光标",
+      "tags": [
+        "cursor",
+        "cursor-set"
+      ],
+      "sizeBytes": 853,
+      "packPath": "resources/cursors/neon-pointer/manifest.json",
+      "rating": 4.2,
+      "downloads": 2842,
+      "featured": false
+    },
+    {
+      "id": "builtin.cursor-sakura-cursor",
+      "name": "cursor-sakura-cursor",
+      "author": "DeskBrain",
+      "type": "cursor",
+      "version": "1.0.0",
+      "description": "内置光标（cursor-set），离线可用。",
+      "category": "光标",
+      "tags": [
+        "cursor",
+        "cursor-set"
+      ],
+      "sizeBytes": 860,
+      "packPath": "resources/cursors/sakura-cursor/manifest.json",
+      "rating": 4.1,
+      "downloads": 3401,
+      "featured": false
+    },
+    {
+      "id": "builtin.sound-dock-pop",
+      "name": "sound-dock-pop",
+      "author": "DeskBrain",
+      "type": "sound",
+      "version": "1.0.0",
+      "description": "内置音效（dock），离线可用。",
+      "category": "音效",
+      "tags": [
+        "sound",
+        "dock"
+      ],
+      "sizeBytes": 404,
+      "packPath": "resources/sounds/dock-pop.json",
+      "rating": 4.7,
+      "downloads": 3907,
+      "featured": false
+    },
+    {
+      "id": "builtin.sound-notify-chime",
+      "name": "sound-notify-chime",
+      "author": "DeskBrain",
+      "type": "sound",
+      "version": "1.0.0",
+      "description": "内置音效（notify），离线可用。",
+      "category": "音效",
+      "tags": [
+        "sound",
+        "notify"
+      ],
+      "sizeBytes": 414,
+      "packPath": "resources/sounds/notify-chime.json",
+      "rating": 4.9,
+      "downloads": 849,
+      "featured": false
+    },
+    {
+      "id": "builtin.sound-notify-soft",
+      "name": "sound-notify-soft",
+      "author": "DeskBrain",
+      "type": "sound",
+      "version": "1.0.0",
+      "description": "内置音效（notify），离线可用。",
+      "category": "音效",
+      "tags": [
+        "sound",
+        "notify"
+      ],
+      "sizeBytes": 421,
+      "packPath": "resources/sounds/notify-soft.json",
+      "rating": 4.8,
+      "downloads": 678,
+      "featured": false
+    },
+    {
+      "id": "builtin.sound-screenshot",
+      "name": "sound-screenshot",
+      "author": "DeskBrain",
+      "type": "sound",
+      "version": "1.0.0",
+      "description": "内置音效（system），离线可用。",
+      "category": "音效",
+      "tags": [
+        "sound",
+        "system"
+      ],
+      "sizeBytes": 414,
+      "packPath": "resources/sounds/screenshot.json",
+      "rating": 4.7,
+      "downloads": 357,
+      "featured": false
+    },
+    {
+      "id": "builtin.dynamic-aurora-flow",
+      "name": "dynamic-aurora-flow",
+      "author": "DeskBrain",
+      "type": "dynamic",
+      "version": "1.0.0",
+      "description": "内置动态壁纸（aurora），离线可用。",
+      "category": "动态壁纸",
+      "tags": [
+        "dynamic-wallpaper",
+        "aurora"
+      ],
+      "sizeBytes": 9825,
+      "packPath": "resources/dynamic-wallpapers/aurora-flow.html",
+      "rating": 4.3,
+      "downloads": 2793,
+      "featured": false
+    },
+    {
+      "id": "builtin.dynamic-clock-orbit",
+      "name": "dynamic-clock-orbit",
+      "author": "DeskBrain",
+      "type": "dynamic",
+      "version": "1.0.0",
+      "description": "内置动态壁纸（clock），离线可用。",
+      "category": "动态壁纸",
+      "tags": [
+        "dynamic-wallpaper",
+        "clock"
+      ],
+      "sizeBytes": 9817,
+      "packPath": "resources/dynamic-wallpapers/clock-orbit.html",
+      "rating": 4.5,
+      "downloads": 9295,
+      "featured": false
+    },
+    {
+      "id": "builtin.dynamic-contour-breath",
+      "name": "dynamic-contour-breath",
+      "author": "DeskBrain",
+      "type": "dynamic",
+      "version": "1.0.0",
+      "description": "内置动态壁纸（contour），离线可用。",
+      "category": "动态壁纸",
+      "tags": [
+        "dynamic-wallpaper",
+        "contour"
+      ],
+      "sizeBytes": 9842,
+      "packPath": "resources/dynamic-wallpapers/contour-breath.html",
+      "rating": 4.5,
+      "downloads": 6595,
+      "featured": false
+    },
+    {
+      "id": "builtin.dynamic-fire-embers",
+      "name": "dynamic-fire-embers",
+      "author": "DeskBrain",
+      "type": "dynamic",
+      "version": "1.0.0",
+      "description": "内置动态壁纸（fire），离线可用。",
+      "category": "动态壁纸",
+      "tags": [
+        "dynamic-wallpaper",
+        "fire"
+      ],
+      "sizeBytes": 9819,
+      "packPath": "resources/dynamic-wallpapers/fire-embers.html",
+      "rating": 4.0,
+      "downloads": 5020,
+      "featured": false
+    },
+    {
+      "id": "builtin.dynamic-fluid-gradient",
+      "name": "dynamic-fluid-gradient",
+      "author": "DeskBrain",
+      "type": "dynamic",
+      "version": "1.0.0",
+      "description": "内置动态壁纸（fluid），离线可用。",
+      "category": "动态壁纸",
+      "tags": [
+        "dynamic-wallpaper",
+        "fluid"
+      ],
+      "sizeBytes": 9829,
+      "packPath": "resources/dynamic-wallpapers/fluid-gradient.html",
+      "rating": 4.1,
+      "downloads": 3561,
+      "featured": false
+    },
+    {
+      "id": "builtin.dynamic-geometry-drift",
+      "name": "dynamic-geometry-drift",
+      "author": "DeskBrain",
+      "type": "dynamic",
+      "version": "1.0.0",
+      "description": "内置动态壁纸（geometry），离线可用。",
+      "category": "动态壁纸",
+      "tags": [
+        "dynamic-wallpaper",
+        "geometry"
+      ],
+      "sizeBytes": 9843,
+      "packPath": "resources/dynamic-wallpapers/geometry-drift.html",
+      "rating": 4.3,
+      "downloads": 5663,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.clock",
+      "name": "时钟",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：零权限。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2880,
+      "packPath": "widgets/clock/index.html",
+      "rating": 4.4,
+      "downloads": 6784,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.calendar",
+      "name": "日历",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：零权限。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 3117,
+      "packPath": "widgets/calendar/index.html",
+      "rating": 4.1,
+      "downloads": 6741,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.weather",
+      "name": "天气",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：network、storage。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2887,
+      "packPath": "widgets/weather/index.html",
+      "rating": 4.2,
+      "downloads": 9422,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.todo",
+      "name": "待办",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：storage。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 3071,
+      "packPath": "widgets/todo/index.html",
+      "rating": 4.7,
+      "downloads": 2507,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.countdown",
+      "name": "倒计时",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：storage。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 3011,
+      "packPath": "widgets/countdown/index.html",
+      "rating": 4.8,
+      "downloads": 5518,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.music",
+      "name": "音乐",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：media-control。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2939,
+      "packPath": "widgets/music/index.html",
+      "rating": 4.1,
+      "downloads": 571,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.system-monitor",
+      "name": "系统监控",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：system-info。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2981,
+      "packPath": "widgets/system-monitor/index.html",
+      "rating": 4.5,
+      "downloads": 3405,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.notes",
+      "name": "便签",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：storage。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2783,
+      "packPath": "widgets/notes/index.html",
+      "rating": 4.9,
+      "downloads": 6349,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.photos",
+      "name": "相册",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：零权限。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2922,
+      "packPath": "widgets/photos/index.html",
+      "rating": 4.0,
+      "downloads": 110,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.quick-launch",
+      "name": "快捷启动",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：零权限。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2859,
+      "packPath": "widgets/quick-launch/index.html",
+      "rating": 4.1,
+      "downloads": 8501,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.pomodoro",
+      "name": "番茄钟",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：零权限。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 3055,
+      "packPath": "widgets/pomodoro/index.html",
+      "rating": 4.0,
+      "downloads": 8740,
+      "featured": false
+    },
+    {
+      "id": "com.deskbrain.hot-list",
+      "name": "热搜",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：network。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2844,
+      "packPath": "widgets/hot-list/index.html",
+      "rating": 4.3,
+      "downloads": 6593,
+      "featured": false
+    },
+    {
+      "id": "org.example.minimal-clock",
+      "name": "极简时钟",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：零权限。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2749,
+      "packPath": "examples/plugins/minimal-clock/index.html",
+      "rating": 4.5,
+      "downloads": 9865,
+      "featured": false
+    },
+    {
+      "id": "org.example.counter",
+      "name": "自定义计数器",
+      "author": "DeskBrain",
+      "type": "bundle",
+      "version": "1.0.0",
+      "description": "内置组件插件，权限：storage。",
+      "category": "组件",
+      "tags": [
+        "widget",
+        "组件"
+      ],
+      "sizeBytes": 2838,
+      "packPath": "examples/plugins/counter/index.html",
+      "rating": 4.1,
+      "downloads": 5441,
+      "featured": false
+    }
+  ]
+}

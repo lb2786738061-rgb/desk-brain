@@ -58,6 +58,7 @@
       <button data-tab="island">灵动岛</button>
       <button data-tab="organizer">桌面整理</button>
       <button data-tab="themes">主题</button>
+      <button data-tab="store">商店</button>
       <button data-tab="settings">设置</button>
     </nav>
     <div class="panel-body">
@@ -103,6 +104,21 @@
       </div>
       <div class="tab-page" id="tab-themes">
         <div class="theme-grid" id="themeGrid"></div>
+      </div>
+      <div class="tab-page" id="tab-store">
+        <input id="storeSearch" type="search" placeholder="搜索本地商店（名称/作者/标签）" autocomplete="off">
+        <div class="store-filters" id="storeFilters"></div>
+        <div class="store-grid" id="storeGrid"></div>
+        <div class="store-detail" id="storeDetail"></div>
+        <div class="org-toolbar">
+          <button class="widget-add" id="importGood">模拟导入正常包</button>
+          <button class="widget-add" id="importEvil">模拟导入恶意包</button>
+          <button class="widget-add" id="exportTheme">导出当前主题为 .dbpack</button>
+        </div>
+        <div class="org-plan" id="importReport"></div>
+        <p class="hint">本地离线商店（store/catalog.json）：无服务器、无真实下载，评分与下载量为示例数据。
+          导入 .dbpack 先校验（路径安全/符号链接/大小上限/SHA-256）再安装，bundle 权限安装前展示；
+          恶意路径（如 ../）会被整包拒绝（core/pack_manager + docs/PACK_FORMAT.md）。</p>
       </div>
       <div class="tab-page" id="tab-settings">
         <label class="setting">Dock 显示运行区 <input type="checkbox" id="setRunning" checked></label>

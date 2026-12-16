@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "minDeskBrain": "0.6.0",
+  "id": "com.deskbrain.aurora-walls",
+  "name": "极光壁纸包",
+  "type": "wallpaper",
+  "description": "4 张极光风格 SVG 壁纸（1920×1080）。",
+  "preview": "preview.svg",
+  "permissions": []
+}

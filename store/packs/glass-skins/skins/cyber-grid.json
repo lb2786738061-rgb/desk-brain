@@ -1,0 +1,12 @@
+{
+  "id": "cyber-grid",
+  "name": "Cyber Grid",
+  "variables": {
+    "--widget-bg": "rgba(5,7,15,0.86)",
+    "--widget-text": "#ecfeff",
+    "--widget-blur": "14px",
+    "--widget-radius": "10px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

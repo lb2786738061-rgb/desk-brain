@@ -1,0 +1,14 @@
+{
+  "id": "com.deskbrain.clock",
+  "name": "时钟",
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "entry": "index.html",
+  "minDeskBrain": "0.4.0",
+  "description": "大字时钟与日期，跟随系统时间。",
+  "sizes": [
+    "medium",
+    "small"
+  ],
+  "permissions": []
+}

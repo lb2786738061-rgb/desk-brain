@@ -1,5 +1,28 @@
 # 变更记录
 
+## 0.6.0 — 第六批主题商店 + 资源导入（未发布，未实机验证）
+
+- 资源包格式 docs/PACK_FORMAT.md：.dbpack 为 zip 容器 + pack.json
+  manifest（id/名称/版本/作者/类型 theme|wallpaper|icons|widget-skin|
+  cursor|sound|dynamic|bundle、内容清单与 sha256、最低版本、bundle
+  组件权限复用插件权限模型、预览图引用）；哈希校验必做，签名为可选
+  占位字段。
+- core 新增 pack_manager + 单测：manifest 校验、内容路径安全（拒绝
+  ../、绝对路径、盘符、反斜杠、符号链接条目、单文件/总大小/文件数
+  上限）、哈希校验计划与比对、安装/升级/同版本冲突/降级判定、已安装
+  注册表 JSON 序列化往返、商店目录条目与搜索/筛选/排序纯函数。
+- tools/pack_tool.py：pack/verify/list/extract，stored 条目确定性打包；
+  store/packs/ 6 个示例包（主题/壁纸/图标/皮肤/动态/综合 bundle）
+  打包+校验+列表+解包往返通过，恶意路径包被拒。
+- 本地商店 store/catalog.json（tools/build_store_catalog.py 可复现
+  生成）：6 示例包 + 38 精选内置资源 + 12 组件，评分/下载量标注为
+  示例数据，无服务器、无真实下载。
+- Windows pack_import：文件对话框与拖放、stored zip 解析、BCrypt
+  SHA-256、core 安全校验、暂存区安装到 %APPDATA%/DeskBrain/packs、
+  注册表持久化、干净卸载、导出当前主题为 .dbpack；未实机验证。
+- UI 原型新增「商店」页：目录卡片、分类筛选、搜索、详情预览、
+  安装/卸载演示、导入校验报告演示（含恶意路径被拒）。
+
 ## 0.5.0 — 第五批灵动岛 + 桌面整理（未发布，未实机验证）
 
 - core 新增 dynamic_island 活动状态机 + 单测：活动类型（音乐/计时器/

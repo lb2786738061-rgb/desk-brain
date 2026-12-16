@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "minDeskBrain": "0.6.0",
+  "id": "com.deskbrain.essential-icons",
+  "name": "常用图标包",
+  "type": "icons",
+  "description": "12 个统一描边风格常用图标。",
+  "preview": "preview.svg",
+  "permissions": []
+}

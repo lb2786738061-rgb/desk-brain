@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "minDeskBrain": "0.6.0",
+  "id": "com.deskbrain.desk-starter",
+  "name": "桌面入门综合包",
+  "type": "bundle",
+  "description": "主题 + 壁纸 + 图标 + 时钟组件，一包配齐。时钟组件零权限。",
+  "preview": "preview.svg",
+  "permissions": []
+}
