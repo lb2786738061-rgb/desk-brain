@@ -1,0 +1,12 @@
+{
+  "id": "minimal",
+  "name": "Minimal",
+  "variables": {
+    "--widget-bg": "rgba(255,255,255,0.08)",
+    "--widget-text": "#f4f6ff",
+    "--widget-blur": "12px",
+    "--widget-radius": "12px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

@@ -1,0 +1,942 @@
+{
+  "version": 1,
+  "generatedBy": "tools/generate_resources.py",
+  "entries": [
+    {
+      "id": "icon-battery",
+      "kind": "icon",
+      "path": "icons/battery.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "4c0d3e1cff1843892e8c474eae4bb17c49284a9434560d8bf50f8c5cc4623073",
+      "bytes": 282
+    },
+    {
+      "id": "icon-bell",
+      "kind": "icon",
+      "path": "icons/bell.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "a8eb6b9a0544e49dfbb04f7089ec2bb430e631a85c46e008eaa2af4b42dd3379",
+      "bytes": 266
+    },
+    {
+      "id": "icon-brightness",
+      "kind": "icon",
+      "path": "icons/brightness.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "02fbf2121473e255045b1822fe035193a891285270758e3c70b7d4b4c2462be3",
+      "bytes": 321
+    },
+    {
+      "id": "icon-browser",
+      "kind": "icon",
+      "path": "icons/browser.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "c1b282a69db1fee4d843b077eedfb17d58ec6a7546624d80d462afd461641799",
+      "bytes": 321
+    },
+    {
+      "id": "icon-calculator",
+      "kind": "icon",
+      "path": "icons/calculator.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "be69063de4b52ddc492154da9f6db28ba5f06748ca0f22ddd11ebfe13aff3ab7",
+      "bytes": 583
+    },
+    {
+      "id": "icon-calendar",
+      "kind": "icon",
+      "path": "icons/calendar.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "c8a67e3ac6523f5a6624a658f212923df4c2b2a0e8cfafa3aada329b00ee46de",
+      "bytes": 272
+    },
+    {
+      "id": "icon-camera",
+      "kind": "icon",
+      "path": "icons/camera.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "295b2fa5b21b10ac78c0edcf85e82a8bc145983d8a831eebc4b55792a4760f8a",
+      "bytes": 259
+    },
+    {
+      "id": "icon-chat",
+      "kind": "icon",
+      "path": "icons/chat.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "66cf5b3e8b5a2a29adbb95d5355ea512b90aae8e57e265537a89f6cbde63e18c",
+      "bytes": 274
+    },
+    {
+      "id": "icon-clock",
+      "kind": "icon",
+      "path": "icons/clock.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "8b82d33bb690d394d035dacc8b6fb6943ef24aee9b2957fd8ee1c9899993bf3b",
+      "bytes": 244
+    },
+    {
+      "id": "icon-cloud",
+      "kind": "icon",
+      "path": "icons/cloud.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "1cc43031fbdee382f63ab51d7d8a618afe1a7608f1a471e6906ee0dc5f3a0079",
+      "bytes": 268
+    },
+    {
+      "id": "icon-compass",
+      "kind": "icon",
+      "path": "icons/compass.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "ee7f77f336f22624b907d612f4ff912a54ec93ececc13d2b2820e66d8b2f1d73",
+      "bytes": 256
+    },
+    {
+      "id": "icon-cpu",
+      "kind": "icon",
+      "path": "icons/cpu.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "5d8084a98a199585e64bd8ff8f0bf8af0511be10a3214042c2f12f0f66b915c7",
+      "bytes": 357
+    },
+    {
+      "id": "icon-database",
+      "kind": "icon",
+      "path": "icons/database.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "49ccb76f05387bad9223f1959ed2cbc7dac8e77e52881d24154790190226527e",
+      "bytes": 339
+    },
+    {
+      "id": "icon-download",
+      "kind": "icon",
+      "path": "icons/download.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "b997cb2b5021f25d08558253b8baad618ac3c622c0fb009d359ddf25e2b71141",
+      "bytes": 231
+    },
+    {
+      "id": "icon-file",
+      "kind": "icon",
+      "path": "icons/file.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "5c3bef241ea8ff0c0ec1263e836de01a0e60466b5fb1c71c9ad6e1697c3d7c20",
+      "bytes": 239
+    },
+    {
+      "id": "icon-file-archive",
+      "kind": "icon",
+      "path": "icons/file-archive.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "b8c7d90a48a07aae0cbad4ff18a8b2c6d4afef210c2444d0c7321beccf05da7e",
+      "bytes": 258
+    },
+    {
+      "id": "icon-file-audio",
+      "kind": "icon",
+      "path": "icons/file-audio.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "072f8be0f2308b0e5e20d4924a15d2358ec3950ccee3a3dcc40f83884f57ff5c",
+      "bytes": 310
+    },
+    {
+      "id": "icon-file-code",
+      "kind": "icon",
+      "path": "icons/file-code.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "27b3930359ec6339320465c0524b7253931371e4850db5f157262bd66a16cf9c",
+      "bytes": 259
+    },
+    {
+      "id": "icon-file-image",
+      "kind": "icon",
+      "path": "icons/file-image.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "0ea18b65e4978407de1ccf1e8fcaaed64dff95e5e5874dde541c5c61dd1d9aef",
+      "bytes": 284
+    },
+    {
+      "id": "icon-file-text",
+      "kind": "icon",
+      "path": "icons/file-text.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "fd9e3e467a17f6b151dbae4792ce7bdc9a73c4e15c5a077cfe4acc8fb71328f0",
+      "bytes": 253
+    },
+    {
+      "id": "icon-file-video",
+      "kind": "icon",
+      "path": "icons/file-video.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "67397759f12a5458f28b4965bd883e5eab2f0e5af82cf62e279a50bc62b70d1b",
+      "bytes": 247
+    },
+    {
+      "id": "icon-folder",
+      "kind": "icon",
+      "path": "icons/folder.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "c3d40ed4bafd4a8b86656bf83ba77cc8d91801391098318b4ca72e366c7c3d9b",
+      "bytes": 275
+    },
+    {
+      "id": "icon-game",
+      "kind": "icon",
+      "path": "icons/game.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "695969bf1f49ccd7032bd960092b8fd87c2b7270ec9b48436dddebdc0a6843c5",
+      "bytes": 445
+    },
+    {
+      "id": "icon-grid",
+      "kind": "icon",
+      "path": "icons/grid.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "375b1a1f39e6a4b140d71eb8b4f759a3d733d74ef929266a8e53f2e984d4d8e6",
+      "bytes": 382
+    },
+    {
+      "id": "icon-heart",
+      "kind": "icon",
+      "path": "icons/heart.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "e3f563515e232257d6dc7ad223351cd2d54bc04d13814f92cd14b83265e7feba",
+      "bytes": 263
+    },
+    {
+      "id": "icon-home",
+      "kind": "icon",
+      "path": "icons/home.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "0241be19d027c8728ba2266c87dcfb004ab1dad4c62f7af7d8b51b0b11f1769a",
+      "bytes": 231
+    },
+    {
+      "id": "icon-lock",
+      "kind": "icon",
+      "path": "icons/lock.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "8fe453cfdf9442ab28b973ed28c4f65b24aeb37849e9211da055f5a4b2fe3079",
+      "bytes": 309
+    },
+    {
+      "id": "icon-mail",
+      "kind": "icon",
+      "path": "icons/mail.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "3ee3ac1170e346774137bd20fbdeffb1ac9feacc41f6e6a784977527cf149a79",
+      "bytes": 263
+    },
+    {
+      "id": "icon-map",
+      "kind": "icon",
+      "path": "icons/map.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "080f0c5a0f9145d9096f1963502182c8b32da22fb630a3a78eb1b96f8ff5dba9",
+      "bytes": 264
+    },
+    {
+      "id": "icon-music",
+      "kind": "icon",
+      "path": "icons/music.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "b5e506f161b36ef21e1b176a1904902be38b284255a8fb9e781849743e06343b",
+      "bytes": 278
+    },
+    {
+      "id": "icon-notes",
+      "kind": "icon",
+      "path": "icons/notes.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "92a3a879c42ccfe9ee1fc80b105ca0c41c95324b0735de8bfd88e95972aa384c",
+      "bytes": 253
+    },
+    {
+      "id": "icon-palette",
+      "kind": "icon",
+      "path": "icons/palette.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "505e626ab54f80cc6c4144d6f2514d53d28cca07454b2002021274821b27f72b",
+      "bytes": 415
+    },
+    {
+      "id": "icon-photo",
+      "kind": "icon",
+      "path": "icons/photo.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "489095a197ba457235b16249867c1700c88bc28d6e67396a2c7a36be5751e767",
+      "bytes": 296
+    },
+    {
+      "id": "icon-search",
+      "kind": "icon",
+      "path": "icons/search.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "eda23480396c053ade3acac6285b7fa19be890ed9722330706983b1992be3f45",
+      "bytes": 248
+    },
+    {
+      "id": "icon-settings",
+      "kind": "icon",
+      "path": "icons/settings.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "8695a04582a16303b9add62fb02c7af68592accb921a2c4cb4c5024d5261cc3c",
+      "bytes": 317
+    },
+    {
+      "id": "icon-share",
+      "kind": "icon",
+      "path": "icons/share.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "25e9888cd7a557d04892cb0d4a2488b8585bca3ce3da431454e40faf5572c744",
+      "bytes": 319
+    },
+    {
+      "id": "icon-shield",
+      "kind": "icon",
+      "path": "icons/shield.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "684d74369bfddcacce2d95fb38cd91e175f319927dda37c8fb28b59e40475aac",
+      "bytes": 273
+    },
+    {
+      "id": "icon-star",
+      "kind": "icon",
+      "path": "icons/star.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "19a2d5b27f2ea0aa1e99680be1afc025bc0e7f779c04203b97b1aeacb72ec6c6",
+      "bytes": 273
+    },
+    {
+      "id": "icon-terminal",
+      "kind": "icon",
+      "path": "icons/terminal.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "ae1465c2d3d02c04cba250bf3007745ddecb36fe27c4db45cfe3d28ddebfa458",
+      "bytes": 271
+    },
+    {
+      "id": "icon-todo",
+      "kind": "icon",
+      "path": "icons/todo.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "577e94551879b2328a799a5b69f06b843bdae096849369aac1e874720e29878d",
+      "bytes": 264
+    },
+    {
+      "id": "icon-trash",
+      "kind": "icon",
+      "path": "icons/trash.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "a15274fdfca9eca8b0259577a4203c34af1e2522db5efc42c1ab59b363d80dbb",
+      "bytes": 252
+    },
+    {
+      "id": "icon-upload",
+      "kind": "icon",
+      "path": "icons/upload.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "083a43cc81466833d9ed04220c64ff325867612facc9d6e2fa6751fdbd790ccd",
+      "bytes": 230
+    },
+    {
+      "id": "icon-user",
+      "kind": "icon",
+      "path": "icons/user.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "4fa525eeeeaeb65cdc160f0b5a5ad4dae2112fa261e7663a1fe431346a0ca527",
+      "bytes": 263
+    },
+    {
+      "id": "icon-users",
+      "kind": "icon",
+      "path": "icons/users.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "ca66bd8eec44cbb8aac3b2c301932e5ec9b9541bb63bb9c40acc75d6630939bb",
+      "bytes": 341
+    },
+    {
+      "id": "icon-video",
+      "kind": "icon",
+      "path": "icons/video.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "896b81fdf77df46153c13d9cbd6d7c0af49e5611d3f38bfbf95c7069b90a086f",
+      "bytes": 269
+    },
+    {
+      "id": "icon-volume",
+      "kind": "icon",
+      "path": "icons/volume.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "ef9b5c42cac81eea6a16f310ed27576ac2886adf8e500ad98ad78068d53fa94f",
+      "bytes": 282
+    },
+    {
+      "id": "icon-weather",
+      "kind": "icon",
+      "path": "icons/weather.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "bd8ec2a5179201d764c22a3fc5351d1cade1f7765c061812fc9c030decb187bf",
+      "bytes": 318
+    },
+    {
+      "id": "icon-wifi",
+      "kind": "icon",
+      "path": "icons/wifi.svg",
+      "style": "line",
+      "palette": "currentColor",
+      "sha256": "83d166c011fc476fe537f081831b68c38ba9be2758614f9679358755d1545424",
+      "bytes": 323
+    },
+    {
+      "id": "theme-deep-ocean",
+      "kind": "theme",
+      "path": "themes/deep-ocean.json",
+      "style": "dark",
+      "palette": "#38bdf8,#818cf8,#071a2e",
+      "sha256": "f55ba044fc730f2a06697857215dbe8421ce2fe021d4151358969a194c4f3aa1",
+      "bytes": 476
+    },
+    {
+      "id": "theme-ember",
+      "kind": "theme",
+      "path": "themes/ember.json",
+      "style": "dark",
+      "palette": "#fb923c,#f43f5e,#2b1207",
+      "sha256": "1ff0bc8f1b03c589281945a9e043d15fa11cf37e46efdf185cfcd69aa7b5d15b",
+      "bytes": 466
+    },
+    {
+      "id": "theme-forest-glass",
+      "kind": "theme",
+      "path": "themes/forest-glass.json",
+      "style": "dark",
+      "palette": "#34d399,#a3e635,#052e22",
+      "sha256": "817fcc50f0c9a76b91d1334c305a2aa08e207517e91b6d4a2379e0b7d1e3c62c",
+      "bytes": 480
+    },
+    {
+      "id": "theme-graphite-gold",
+      "kind": "theme",
+      "path": "themes/graphite-gold.json",
+      "style": "dark",
+      "palette": "#facc15,#f59e0b,#111827",
+      "sha256": "00c03f17bccf2b17ccbc165548c31660bd3b2c4f2a9ee72d4621ec1c6c1af789",
+      "bytes": 482
+    },
+    {
+      "id": "theme-midnight-aurora",
+      "kind": "theme",
+      "path": "themes/midnight-aurora.json",
+      "style": "dark",
+      "palette": "#7c5cff,#2dd4bf,#0b1020",
+      "sha256": "2a16ecb137a56d7ef43daa983699f80f421cb6c9f12573290934cf1c116cccbb",
+      "bytes": 486
+    },
+    {
+      "id": "theme-mint-light",
+      "kind": "theme",
+      "path": "themes/mint-light.json",
+      "style": "light",
+      "palette": "#059669,#65a30d,#ecfdf5",
+      "sha256": "aef7c046000a9e6a85786882197b21107a92abacdac43311ffe374916ec993a8",
+      "bytes": 482
+    },
+    {
+      "id": "theme-neon-tokyo",
+      "kind": "theme",
+      "path": "themes/neon-tokyo.json",
+      "style": "dark",
+      "palette": "#22d3ee,#f472b6,#0a0a1f",
+      "sha256": "349facd698e8a2b0c66e5d666d6cbe6ac5297413b8dfdb699c586d075c821171",
+      "bytes": 476
+    },
+    {
+      "id": "theme-paper-light",
+      "kind": "theme",
+      "path": "themes/paper-light.json",
+      "style": "light",
+      "palette": "#d97706,#dc2626,#fdf6ec",
+      "sha256": "7ce5cce579eefed5c2e82dca0e760012c1da41edbb70e5643b4235a41669f8ab",
+      "bytes": 484
+    },
+    {
+      "id": "theme-rose-light",
+      "kind": "theme",
+      "path": "themes/rose-light.json",
+      "style": "light",
+      "palette": "#e11d48,#9333ea,#fff1f2",
+      "sha256": "6ff3a9ef7cae80451a2deebf828b0fbf2259e339147444c7ddd8cd5c071fb8a6",
+      "bytes": 482
+    },
+    {
+      "id": "theme-sakura-night",
+      "kind": "theme",
+      "path": "themes/sakura-night.json",
+      "style": "dark",
+      "palette": "#f472b6,#e879f9,#1a0b2e",
+      "sha256": "faa247c43744c3ff8fe8fa71c8c886e2c99abafa0c1352dadb12943e4d185a4e",
+      "bytes": 480
+    },
+    {
+      "id": "theme-sky-light",
+      "kind": "theme",
+      "path": "themes/sky-light.json",
+      "style": "light",
+      "palette": "#2563eb,#06b6d4,#eef4ff",
+      "sha256": "39ffa14ecb7cae1aaaa0b0e0a5cb89d0e649589c93505ce670663d95a550bb3a",
+      "bytes": 480
+    },
+    {
+      "id": "theme-violet-dusk",
+      "kind": "theme",
+      "path": "themes/violet-dusk.json",
+      "style": "dark",
+      "palette": "#a78bfa,#fb7185,#170f2e",
+      "sha256": "da10a1c727ce7aa8730fe28f5d22a9db29a74673e4f073529acc25979d6ab436",
+      "bytes": 478
+    },
+    {
+      "id": "aurora-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/aurora-01.svg",
+      "style": "aurora",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "b8f556e07bd23c850caf517fb2773a721ebec254bdf7adc9a328de25a6526038",
+      "bytes": 11059
+    },
+    {
+      "id": "aurora-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/aurora-02.svg",
+      "style": "aurora",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "46a7f3fd38136b22a5c1038894a4051ab218c2c8a5243d03ad63e1f82baa3758",
+      "bytes": 11057
+    },
+    {
+      "id": "aurora-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/aurora-03.svg",
+      "style": "aurora",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "dc59502d7c352c4e8657398add29610542dbe709194af459fcd51944c25942c5",
+      "bytes": 11047
+    },
+    {
+      "id": "aurora-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/aurora-04.svg",
+      "style": "aurora",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "50c7ee73d87d450a04337d18d2f2a8f5bb2730af213ed2def5820eddc1c02c0f",
+      "bytes": 11034
+    },
+    {
+      "id": "contour-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/contour-01.svg",
+      "style": "contour",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "884e4089d7e5cc30afff4cf6d198c7630df30e33f07aa467926b0811ced1e825",
+      "bytes": 10154
+    },
+    {
+      "id": "contour-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/contour-02.svg",
+      "style": "contour",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "90876e14f2be8c8eeb3fb6b8e4070c38d4b7bcb9931379b75d9a04a63e16ed85",
+      "bytes": 10596
+    },
+    {
+      "id": "contour-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/contour-03.svg",
+      "style": "contour",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "d8a6530566ed3fec3d828666b0ee73b1d4ed0d69faca040a18d74689a5e7ff69",
+      "bytes": 10110
+    },
+    {
+      "id": "contour-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/contour-04.svg",
+      "style": "contour",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "37ee3033c3d39105684d0ba949484b8194cb360a2e594305b0959d47db7051f4",
+      "bytes": 10625
+    },
+    {
+      "id": "fluid-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/fluid-01.svg",
+      "style": "fluid",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "fee5e389cf46547589823c33d454746bcd7c01e805bff6c1296b951d6aadaca6",
+      "bytes": 773
+    },
+    {
+      "id": "fluid-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/fluid-02.svg",
+      "style": "fluid",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "12698903987dc3a7ac2a09d4cba9236894662ab16504c9263928cec7c46394f0",
+      "bytes": 773
+    },
+    {
+      "id": "fluid-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/fluid-03.svg",
+      "style": "fluid",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "8622368baf842e40ea92b444391f1f296826b696504141840bca738bda834501",
+      "bytes": 771
+    },
+    {
+      "id": "fluid-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/fluid-04.svg",
+      "style": "fluid",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "1482b513868a287fb089e16dace9e638dcb9fb33e489e28a84456978402353be",
+      "bytes": 776
+    },
+    {
+      "id": "geometry-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/geometry-01.svg",
+      "style": "geometry",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "892732baa1965715bf54c174bcd200474da984c16307f88f2fbfe3af45583dbe",
+      "bytes": 4635
+    },
+    {
+      "id": "geometry-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/geometry-02.svg",
+      "style": "geometry",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "a373760677ae2ca9545bd4461f035f5882bcd6c8007391c3ffa8d13e9843fe2a",
+      "bytes": 4633
+    },
+    {
+      "id": "geometry-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/geometry-03.svg",
+      "style": "geometry",
+      "palette": "#eef4ff,#3b82f6,#06b6d4,#8b5cf6",
+      "sha256": "f76962e0b7904c25845d654f92ba0b6bc42435b98a6ac20d1be7f8c0e1a3ff17",
+      "bytes": 4613
+    },
+    {
+      "id": "geometry-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/geometry-04.svg",
+      "style": "geometry",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "da205037ccadeb19bfa9f5909cb5a3449d599d15cef887d15a0ba10e357f5c41",
+      "bytes": 4619
+    },
+    {
+      "id": "gradient-mesh-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/gradient-mesh-01.svg",
+      "style": "gradient-mesh",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "8ce607d8478f3dc5714ed8f0ff1594e8e2f650a53f43831c4badfe2afa68dfba",
+      "bytes": 843
+    },
+    {
+      "id": "gradient-mesh-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/gradient-mesh-02.svg",
+      "style": "gradient-mesh",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "1ab70edb780defbace4179c22dda5703797af74fb41228df7a64bea68345d1f6",
+      "bytes": 841
+    },
+    {
+      "id": "gradient-mesh-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/gradient-mesh-03.svg",
+      "style": "gradient-mesh",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "156fd67a698dae203c5d0137d9c84c734ab93e70614818c176494db82cc9a327",
+      "bytes": 840
+    },
+    {
+      "id": "gradient-mesh-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/gradient-mesh-04.svg",
+      "style": "gradient-mesh",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "93f6e4aca46756c9c69c9d70b0391774c055532c63dd2350be7611e31bd3d5b6",
+      "bytes": 834
+    },
+    {
+      "id": "mountains-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/mountains-01.svg",
+      "style": "mountains",
+      "palette": "#111827,#f9fafb,#9ca3af,#f59e0b",
+      "sha256": "6ef372297f8f86b29c56618b6c146de6fa9544e92d4f4778cdade888d2e38461",
+      "bytes": 1116
+    },
+    {
+      "id": "mountains-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/mountains-02.svg",
+      "style": "mountains",
+      "palette": "#0b1020,#7c5cff,#2dd4bf,#f472b6",
+      "sha256": "45375fe7b4370cfbd5ca28ac86bec150bb4d7c038f6f1bfe9cc9f5ff54501d00",
+      "bytes": 1190
+    },
+    {
+      "id": "mountains-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/mountains-03.svg",
+      "style": "mountains",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "5e309094151655ee403a4afb2d45a457913fa522b425c131853b017142e2854e",
+      "bytes": 1191
+    },
+    {
+      "id": "mountains-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/mountains-04.svg",
+      "style": "mountains",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "b62feddebb1d1ffdbcb78dcfa187a7a45d2e6a761d80dcaed25830cf876b9c76",
+      "bytes": 1188
+    },
+    {
+      "id": "neon-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/neon-01.svg",
+      "style": "neon",
+      "palette": "#071a2e,#38bdf8,#818cf8,#e0f2fe",
+      "sha256": "0e0bcb6d2d83fd18032fa06965c10d1ff538348a27abe684e237b02ec7865025",
+      "bytes": 4116
+    },
+    {
+      "id": "neon-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/neon-02.svg",
+      "style": "neon",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "b774649cbed5adc4fc358733f347675e5c9b75f6d3ccc2bbbabe81aedf6b6a0e",
+      "bytes": 4116
+    },
+    {
+      "id": "neon-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/neon-03.svg",
+      "style": "neon",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "15cb6437de85166b2064300149e9a89f5afa1461a9bed9bd1ee205fef9ebd8fb",
+      "bytes": 4116
+    },
+    {
+      "id": "neon-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/neon-04.svg",
+      "style": "neon",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "ed98d86da0e39cd89524d5812a8946e1696525b7f53f2ba29b933cf43930fa24",
+      "bytes": 4116
+    },
+    {
+      "id": "pixel-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/pixel-01.svg",
+      "style": "pixel",
+      "palette": "#1a0b2e,#e879f9,#fb7185,#fde68a",
+      "sha256": "05761b91bd76846e6025805d9ebe53cd40f68166819124efa3ae32567356461e",
+      "bytes": 44088
+    },
+    {
+      "id": "pixel-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/pixel-02.svg",
+      "style": "pixel",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "dae7404fad300aa94afb091b5168ae9f0f44aa99e400a818c8d14f596882d7df",
+      "bytes": 44088
+    },
+    {
+      "id": "pixel-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/pixel-03.svg",
+      "style": "pixel",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "a6bfe35ac69cca49f7b2991fe80e811a3f2e87592d46f330f1f28c7b713e32d8",
+      "bytes": 44088
+    },
+    {
+      "id": "pixel-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/pixel-04.svg",
+      "style": "pixel",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "81c50482a14e2f4e034166769964037f5271ef0501fd154021a2a4e497ce164a",
+      "bytes": 44088
+    },
+    {
+      "id": "starfield-01",
+      "kind": "wallpaper",
+      "path": "wallpapers/starfield-01.svg",
+      "style": "starfield",
+      "palette": "#052e22,#34d399,#a3e635,#fef9c3",
+      "sha256": "d188ff09682f2ed99d5b4a71fd111c3d0a71b7b810b625e10aa2bd52c1425085",
+      "bytes": 44948
+    },
+    {
+      "id": "starfield-02",
+      "kind": "wallpaper",
+      "path": "wallpapers/starfield-02.svg",
+      "style": "starfield",
+      "palette": "#2b1207,#fb923c,#f43f5e,#fde68a",
+      "sha256": "2c192a7e1b6127e9e9302fcfce38772fb8a2d182c14e9c297615163d35599a40",
+      "bytes": 44955
+    },
+    {
+      "id": "starfield-03",
+      "kind": "wallpaper",
+      "path": "wallpapers/starfield-03.svg",
+      "style": "starfield",
+      "palette": "#0f172a,#facc15,#38bdf8,#f8fafc",
+      "sha256": "3b436b85588b4dc412a44a813997f2509a32319f5e3f02abdb363e09ea76cd66",
+      "bytes": 44948
+    },
+    {
+      "id": "starfield-04",
+      "kind": "wallpaper",
+      "path": "wallpapers/starfield-04.svg",
+      "style": "starfield",
+      "palette": "#fdf6ec,#f59e0b,#ef4444,#7c3aed",
+      "sha256": "1f69a9eb409ffc1c15a0ca9ae82251899aa8d3bd6b9a95c30a085d37643a5646",
+      "bytes": 44933
+    },
+    {
+      "id": "skin-aurora",
+      "kind": "widget-skin",
+      "path": "widget-skins/aurora.json",
+      "style": "glass",
+      "palette": "linear-gradient(135deg,rgba(124,92,255,.55),rgba(45,212,191,.45))",
+      "sha256": "dfbcd82737928f450b1bf9b07f28aadb3b6844d81b7c7cd11380b42daa1e4e59",
+      "bytes": 346
+    },
+    {
+      "id": "skin-candy",
+      "kind": "widget-skin",
+      "path": "widget-skins/candy.json",
+      "style": "glass",
+      "palette": "linear-gradient(135deg,rgba(244,114,182,.5),rgba(251,191,36,.5))",
+      "sha256": "adc48f87d6e68990e26b0748df1b0cedf593c9322560f8d1139bbb1c00dadee8",
+      "bytes": 343
+    },
+    {
+      "id": "skin-glass-dark",
+      "kind": "widget-skin",
+      "path": "widget-skins/glass-dark.json",
+      "style": "glass",
+      "palette": "rgba(21,27,49,0.55)",
+      "sha256": "3ee9911b7c31e055adb8c232f24e6c1aaf1c5688bcf33fd940f47b9e448ac29a",
+      "bytes": 308
+    },
+    {
+      "id": "skin-glass-light",
+      "kind": "widget-skin",
+      "path": "widget-skins/glass-light.json",
+      "style": "glass",
+      "palette": "rgba(255,255,255,0.55)",
+      "sha256": "27d75150568e142ea1fc8aa65692827aac3b912c1044ff4c5f7c9bdf446e4378",
+      "bytes": 313
+    },
+    {
+      "id": "skin-graphite",
+      "kind": "widget-skin",
+      "path": "widget-skins/graphite.json",
+      "style": "glass",
+      "palette": "rgba(31,41,55,0.88)",
+      "sha256": "9e17574903263955e78889eca07204d022e152da2c723141f96d08a55c15f2aa",
+      "bytes": 304
+    },
+    {
+      "id": "skin-minimal",
+      "kind": "widget-skin",
+      "path": "widget-skins/minimal.json",
+      "style": "glass",
+      "palette": "rgba(255,255,255,0.08)",
+      "sha256": "8443d5d0fd8aadc3698850a59e7aab6d295ad5fabb6dc7d83f0746c82ca4a2ce",
+      "bytes": 305
+    },
+    {
+      "id": "skin-neon",
+      "kind": "widget-skin",
+      "path": "widget-skins/neon.json",
+      "style": "glass",
+      "palette": "rgba(10,10,31,0.82)",
+      "sha256": "ab7fe31f1c32e886d1537fd3ae4f95b6fa7e20b6da9480669062ca265eaa322f",
+      "bytes": 296
+    },
+    {
+      "id": "skin-paper",
+      "kind": "widget-skin",
+      "path": "widget-skins/paper.json",
+      "style": "glass",
+      "palette": "#fffaf0",
+      "sha256": "f00fe1d40a58cacc7971ae0217877d00bec97faa3b9b5604c67a6f542ef5d574",
+      "bytes": 285
+    }
+  ]
+}

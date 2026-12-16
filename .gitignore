@@ -1,0 +1,7 @@
+build/
+build-artifacts/
+*.user
+.vs/
+__pycache__/
+.DS_Store
+Thumbs.db

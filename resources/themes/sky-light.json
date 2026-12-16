@@ -1,0 +1,21 @@
+{
+  "id": "sky-light",
+  "name": "Sky Light",
+  "dark": false,
+  "tokens": {
+    "accent": "#2563eb",
+    "accent-2": "#06b6d4",
+    "background": "#eef4ff",
+    "surface": "#ffffff",
+    "surface-glass": "rgba(255,255,255,0.6)",
+    "text": "#1e293b",
+    "text-muted": "#64748b",
+    "border": "#e2e8f0",
+    "success": "#34d399",
+    "warning": "#fbbf24",
+    "danger": "#f87171",
+    "radius": "18px",
+    "blur": "24px",
+    "shadow": "0 18px 50px rgba(15,23,42,0.16)"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "forest-glass",
+  "name": "Forest Glass",
+  "dark": true,
+  "tokens": {
+    "accent": "#34d399",
+    "accent-2": "#a3e635",
+    "background": "#052e22",
+    "surface": "#0b4231",
+    "surface-glass": "rgba(21,27,49,0.55)",
+    "text": "#ecfdf5",
+    "text-muted": "#9aa4c7",
+    "border": "#2a3357",
+    "success": "#34d399",
+    "warning": "#fbbf24",
+    "danger": "#f87171",
+    "radius": "18px",
+    "blur": "24px",
+    "shadow": "0 18px 50px rgba(0,0,0,0.45)"
+  }
+}

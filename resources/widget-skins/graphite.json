@@ -1,0 +1,12 @@
+{
+  "id": "graphite",
+  "name": "Graphite",
+  "variables": {
+    "--widget-bg": "rgba(31,41,55,0.88)",
+    "--widget-text": "#f9fafb",
+    "--widget-blur": "18px",
+    "--widget-radius": "16px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

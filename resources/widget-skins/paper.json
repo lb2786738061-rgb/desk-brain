@@ -1,0 +1,12 @@
+{
+  "id": "paper",
+  "name": "Paper",
+  "variables": {
+    "--widget-bg": "#fffaf0",
+    "--widget-text": "#292524",
+    "--widget-blur": "0px",
+    "--widget-radius": "10px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}

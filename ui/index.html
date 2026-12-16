@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeskBrain — UI 原型</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"></div>
+
+<header class="island" id="island" title="灵动岛">
+  <span class="island-dot"></span>
+  <span id="islandText">DeskBrain · 正在播放 Lo-fi Beats</span>
+  <span class="island-wave"><i></i><i></i><i></i><i></i></span>
+</header>
+
+<main class="desktop">
+  <section class="widget widget-clock glass">
+    <div class="clock-time" id="clockTime">--:--</div>
+    <div class="clock-date" id="clockDate">—</div>
+  </section>
+  <section class="widget widget-weather glass">
+    <div class="widget-title">天气 · 上海</div>
+    <div class="weather-main">18° <span>晴间多云</span></div>
+    <div class="weather-row"><span>最高 21°</span><span>最低 12°</span><span>空气 良</span></div>
+  </section>
+  <section class="widget widget-todo glass">
+    <div class="widget-title">今日待办</div>
+    <label><input type="checkbox" checked> 审阅 DeskBrain 原型</label>
+    <label><input type="checkbox"> 打开商店应用验证 Dock</label>
+    <label><input type="checkbox"> 选一张新壁纸</label>
+  </section>
+  <section class="widget widget-music glass">
+    <div class="widget-title">音乐</div>
+    <div class="music-row">
+      <div class="music-cover"></div>
+      <div><strong>Lo-fi Beats</strong><br><span>DeskBrain Radio</span></div>
+      <button class="icon-btn" id="playBtn" aria-label="播放/暂停">▶</button>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+  </section>
+
+  <section class="panel glass" id="panel">
+    <nav class="panel-tabs" role="tablist">
+      <button data-tab="launchpad" class="active">启动台</button>
+      <button data-tab="wallpapers">壁纸</button>
+      <button data-tab="themes">主题</button>
+      <button data-tab="settings">设置</button>
+    </nav>
+    <div class="panel-body">
+      <div class="tab-page active" id="tab-launchpad">
+        <input id="search" type="search" placeholder="搜索应用（支持拼音首字母，如 wx）" autocomplete="off">
+        <div class="app-grid" id="appGrid"></div>
+      </div>
+      <div class="tab-page" id="tab-wallpapers">
+        <div class="wall-grid" id="wallGrid"></div>
+        <p class="hint">内置 36 张程序化 SVG 壁纸，离线可用，见 resources/catalog.json。</p>
+      </div>
+      <div class="tab-page" id="tab-themes">
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+      <div class="tab-page" id="tab-settings">
+        <label class="setting">Dock 显示运行区 <input type="checkbox" id="setRunning" checked></label>
+        <label class="setting">Dock 放大镜效果 <input type="checkbox" id="setMagnify" checked></label>
+        <label class="setting">深色模式 <input type="checkbox" id="setDark" checked></label>
+        <label class="setting">图标大小 <input type="range" id="setIconSize" min="40" max="72" value="52"></label>
+        <p class="hint">原型设置仅保存在本页；正式版写入版本化 settings（core/settings）。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="dock-wrap">
+  <div class="dock glass" id="dock" aria-label="Dock"></div>
+</footer>
+<script src="js/app.js"></script>
+</body>
+</html>

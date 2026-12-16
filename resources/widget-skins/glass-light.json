@@ -1,0 +1,12 @@
+{
+  "id": "glass-light",
+  "name": "Glass Light",
+  "variables": {
+    "--widget-bg": "rgba(255,255,255,0.55)",
+    "--widget-text": "#1e293b",
+    "--widget-blur": "24px",
+    "--widget-radius": "18px",
+    "--widget-border": "rgba(255,255,255,0.18)",
+    "--widget-shadow": "0 16px 44px rgba(0,0,0,0.35)"
+  }
+}
