@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(DeskBrain VERSION 0.7.0 LANGUAGES CXX)
+project(DeskBrain VERSION 0.8.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,9 @@ add_library(deskbrain-core
   core/src/pack_manager.cpp
   core/src/media_session.cpp
   core/src/lyrics.cpp
-  core/src/audio_visualizer.cpp)
+  core/src/audio_visualizer.cpp
+  core/src/backup.cpp
+  core/src/profiles.cpp)
 target_include_directories(deskbrain-core PUBLIC core/include)
 if(MSVC)
   target_compile_options(deskbrain-core PRIVATE /W4)
@@ -44,7 +46,8 @@ if(WIN32)
     platform/windows/fence_window.cpp
     platform/windows/desktop_scan.cpp
     platform/windows/pack_import.cpp
-    platform/windows/media_control.cpp)
+    platform/windows/media_control.cpp
+    platform/windows/settings_window.cpp)
   target_include_directories(deskbrain-platform-windows PUBLIC platform/windows)
   target_compile_definitions(deskbrain-platform-windows PRIVATE
     UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -57,7 +60,7 @@ if(WIN32)
 endif()
 
 enable_testing()
-foreach(suite dock_model launchpad theme resource_catalog widget_layout settings taskbar_policy display_layout dynamic_wallpaper plugin_registry widget_data dynamic_island desktop_organizer pack_manager media_session lyrics audio_visualizer)
+foreach(suite dock_model launchpad theme resource_catalog widget_layout settings taskbar_policy display_layout dynamic_wallpaper plugin_registry widget_data dynamic_island desktop_organizer pack_manager media_session lyrics audio_visualizer backup profiles)
   add_executable(deskbrain-${suite}-test tests/${suite}_test.cpp)
   target_link_libraries(deskbrain-${suite}-test PRIVATE deskbrain-core)
   add_test(NAME ${suite} COMMAND deskbrain-${suite}-test)

@@ -9,6 +9,8 @@
 #include "deskbrain/dynamic_wallpaper.h"
 #include "deskbrain/plugin_registry.h"
 #include "deskbrain/widget_layout.h"
+#include "deskbrain/backup.h"
+#include "deskbrain/profiles.h"
 #include "deskbrain/settings.h"
 #include "deskbrain/taskbar_policy.h"
 #include <functional>
@@ -284,6 +286,62 @@ public:
     bool SetVolume(double level);
     bool StepVolume(int steps); // media-key stepping via core model
     bool ToggleMute();
+private:
+    struct Impl;
+    Impl* impl_ = nullptr;
+};
+// Settings center + backup/sync (batch 8, docs/BACKUP_SYNC.md). The
+// window renders core settings::Catalog() -- group navigation, search,
+// per-item controls, hotkey recording, profile switching -- so the UI
+// can never offer a setting core would reject. Backup is a local
+// .dbbackup zip (stored entries, SHA-256 manifest via core backup);
+// sync copies settings/profiles/layouts to a user-picked folder (e.g.
+// a OneDrive/坚果云 sync-drive folder) with three-way conflict
+// detection. No account, no server, backups never contain credentials.
+// NOT yet verified on a real Windows desktop.
+struct BackupReport {
+    bool ok = false;
+    std::vector<std::string> lines; // human-readable steps / problems
+};
+// Profiles persist next to settings (%APPDATA%/DeskBrain/profiles.json).
+profiles::ProfileStore LoadProfiles();
+bool SaveProfiles(const profiles::ProfileStore& store);
+// Export selected items (settings/layouts/pack+plugin lists/profiles)
+// to a .dbbackup file. Layouts/lists are read from AppData when present.
+BackupReport ExportBackup(const std::wstring& destDbbackup,
+                          const backup::Selection& selection,
+                          const settings::Settings& settings,
+                          const profiles::ProfileStore& profiles);
+// Import after core validation + hash verification. On success the
+// restored settings/profiles are returned for the host to apply;
+// merge policy merges settings keys instead of replacing wholesale.
+BackupReport ImportBackup(const std::wstring& srcDbbackup,
+                          backup::ConflictPolicy policy,
+                          settings::Settings* settingsOut,
+                          profiles::ProfileStore* profilesOut);
+// Auto-backup restore points under %APPDATA%/DeskBrain/backups, pruned
+// to the retention count from settings (manual exports never pruned).
+bool CreateRestorePoint(const settings::Settings& settings,
+                        const profiles::ProfileStore& profiles);
+int PruneRestorePoints(int keep);
+// One sync pass against settings.syncFolder (three-way via a state
+// file in AppData). Conflict copies are kept, never overwritten.
+BackupReport SyncToFolder(const settings::Settings& settings,
+                          const profiles::ProfileStore& profiles);
+class SettingsWindow {
+public:
+    struct Callbacks {
+        std::function<void(const settings::Settings&)> onSettingsChanged;
+        std::function<void()> onRescueTaskbar;
+    };
+    bool Create(void* instance, const settings::Settings& initial,
+                Callbacks callbacks);
+    void Show();
+    void SetSettings(const settings::Settings& settings);
+    // Host calls this on a timer (e.g. hourly) and at startup: creates
+    // a restore point when auto-backup is due, then prunes.
+    void MaybeAutoBackup();
+    void Destroy();
 private:
     struct Impl;
     Impl* impl_ = nullptr;

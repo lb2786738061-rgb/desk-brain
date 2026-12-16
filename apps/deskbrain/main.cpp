@@ -24,13 +24,13 @@ constexpr int kHotkeyMediaPrev = 5;
 constexpr int kHotkeyVolumeUp = 6;
 constexpr int kHotkeyVolumeDown = 7;
 constexpr int kHotkeyVolumeMute = 8;
+constexpr int kHotkeySettings = 9; // Ctrl+Alt+S, settings center (batch 8)
 enum MenuId { kMenuSettings = 10, kMenuLaunchpad, kMenuRescue, kMenuAutostart, kMenuMediaToggle, kMenuExit };
-enum ControlId { kCtlAutoHide = 100, kCtlMagnify, kCtlAutostart, kCtlRescue, kCtlClose };
 
 struct App {
     HINSTANCE instance = nullptr;
     HWND host = nullptr;       // hidden message/tray window
-    HWND settingsWindow = nullptr;
+    SettingsWindow settingsCenter;
     Settings settings;
     ShellOptions options;
     TaskbarGuard taskbarGuard;
@@ -52,6 +52,7 @@ struct App {
         settings.taskbarAutoHide = false;
         options.taskbarAutoHide = false;
         SaveSettings(settings);
+        settingsCenter.SetSettings(settings);
     }
     void TogglePin(const std::string& path) {
         auto& pinned = settings.pinnedApps;
@@ -60,28 +61,7 @@ struct App {
         else pinned.erase(found);
         ApplySettings();
     }
-    void ShowSettings() {
-        if (settingsWindow) { SetForegroundWindow(settingsWindow); return; }
-        settingsWindow = CreateWindowExW(0, L"DeskBrainSettings", L"DeskBrain 设置",
-            WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU, CW_USEDEFAULT, CW_USEDEFAULT,
-            420, 320, nullptr, nullptr, instance, this);
-        if (!settingsWindow) return;
-        auto button = [&](const wchar_t* text, int id, int y, bool check) {
-            const HWND ctl = CreateWindowExW(0, L"BUTTON", text,
-                WS_CHILD | WS_VISIBLE | (check ? BS_AUTOCHECKBOX : BS_PUSHBUTTON),
-                24, y, 360, 32, settingsWindow,
-                reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), instance, nullptr);
-            if (check) SendMessageW(ctl, BM_SETCHECK, BST_CHECKED, 0);
-            return ctl;
-        };
-        button(L"任务栏自动隐藏（原生，鼠标到边缘必现）", kCtlAutoHide, 24,
-               settings.taskbarAutoHide);
-        button(L"Dock 图标放大镜", kCtlMagnify, 68, settings.dockMagnification);
-        button(L"开机自启", kCtlAutostart, 112, AutostartEnabled());
-        button(L"找回任务栏（立即恢复显示）", kCtlRescue, 168, false);
-        button(L"关闭", kCtlClose, 216, false);
-        ShowWindow(settingsWindow, SW_SHOW);
-    }
+    void ShowSettings() { settingsCenter.Show(); }
     void TrayMenu() {
         HMENU menu = CreatePopupMenu();
         AppendMenuW(menu, MF_STRING, kMenuLaunchpad, L"打开启动台\tCtrl+Alt+L");
@@ -105,15 +85,6 @@ struct App {
         case kMenuAutostart: SetAutostart(!AutostartEnabled()); break;
         case kMenuMediaToggle: media.Toggle(); break;
         case kMenuExit: DestroyWindow(host); break;
-        case kCtlAutoHide:
-            settings.taskbarAutoHide = !settings.taskbarAutoHide; ApplySettings(); break;
-        case kCtlMagnify:
-            settings.dockMagnification = !settings.dockMagnification; ApplySettings(); break;
-        case kCtlAutostart: SetAutostart(!AutostartEnabled()); break;
-        case kCtlRescue: RescueTaskbar(); break;
-        case kCtlClose:
-            if (settingsWindow) DestroyWindow(settingsWindow);
-            break;
         }
     }
     LRESULT Handle(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
@@ -124,6 +95,7 @@ struct App {
         case WM_HOTKEY:
             if (wp == kHotkeyLaunchpad) launchpad.Toggle();
             if (wp == kHotkeyRescue) RescueTaskbar();
+            if (wp == kHotkeySettings) ShowSettings();
             if (wp == kHotkeyMediaToggle) media.Toggle();
             if (wp == kHotkeyMediaNext) media.Next();
             if (wp == kHotkeyMediaPrev) media.Previous();
@@ -148,11 +120,7 @@ struct App {
         case WM_COMMAND:
             Command(LOWORD(wp));
             return 0;
-        case WM_CLOSE:
-            if (hwnd == settingsWindow) { DestroyWindow(hwnd); return 0; }
-            return DefWindowProcW(hwnd, msg, wp, lp);
         case WM_DESTROY:
-            if (hwnd == settingsWindow) { settingsWindow = nullptr; return 0; }
             PostQuitMessage(0);
             return 0;
         default:
@@ -191,12 +159,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     hostClass.hInstance = instance;
     hostClass.lpszClassName = L"DeskBrainHost";
     RegisterClassW(&hostClass);
-    WNDCLASSW settingsClass = hostClass;
-    settingsClass.lpszClassName = L"DeskBrainSettings";
-    settingsClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    settingsClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
-    RegisterClassW(&settingsClass);
-
     app.host = CreateWindowExW(0, hostClass.lpszClassName, L"DeskBrain",
                                WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, &app);
     if (!app.host) return 1;
@@ -232,6 +194,19 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     };
     app.media.Start(mediaCallbacks);
 
+    // Settings center (batch 8): grouped catalog UI, profiles, backup
+    // export/import, restore points, local-folder sync. Changes flow
+    // back through onSettingsChanged into the same ApplySettings path.
+    SettingsWindow::Callbacks settingsCallbacks;
+    settingsCallbacks.onSettingsChanged =
+        [&app](const Settings& updated) {
+            app.settings = updated;
+            app.ApplySettings();
+        };
+    settingsCallbacks.onRescueTaskbar = [&app] { app.RescueTaskbar(); };
+    app.settingsCenter.Create(app.instance, app.settings, settingsCallbacks);
+    app.settingsCenter.MaybeAutoBackup();
+
     app.tray.cbSize = sizeof(app.tray);
     app.tray.hWnd = app.host;
     app.tray.uID = 1;
@@ -249,6 +224,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     RegisterHotKey(app.host, kHotkeyVolumeUp, MOD_NOREPEAT, VK_VOLUME_UP);
     RegisterHotKey(app.host, kHotkeyVolumeDown, MOD_NOREPEAT, VK_VOLUME_DOWN);
     RegisterHotKey(app.host, kHotkeyVolumeMute, MOD_NOREPEAT, VK_VOLUME_MUTE);
+    RegisterHotKey(app.host, kHotkeySettings, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'S');
 
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
@@ -264,7 +240,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     UnregisterHotKey(app.host, kHotkeyVolumeUp);
     UnregisterHotKey(app.host, kHotkeyVolumeDown);
     UnregisterHotKey(app.host, kHotkeyVolumeMute);
+    UnregisterHotKey(app.host, kHotkeySettings);
     Shell_NotifyIconW(NIM_DELETE, &app.tray);
+    app.settingsCenter.Destroy();
     app.media.Stop();
     app.island.Destroy();
     app.dock.Destroy();

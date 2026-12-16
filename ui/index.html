@@ -60,7 +60,7 @@
       <button data-tab="organizer">桌面整理</button>
       <button data-tab="themes">主题</button>
       <button data-tab="store">商店</button>
-      <button data-tab="settings">设置</button>
+      <button data-tab="settings">设置中心</button>
     </nav>
     <div class="panel-body">
       <div class="tab-page active" id="tab-launchpad">
@@ -155,11 +155,30 @@
           恶意路径（如 ../）会被整包拒绝（core/pack_manager + docs/PACK_FORMAT.md）。</p>
       </div>
       <div class="tab-page" id="tab-settings">
-        <label class="setting">Dock 显示运行区 <input type="checkbox" id="setRunning" checked></label>
-        <label class="setting">Dock 放大镜效果 <input type="checkbox" id="setMagnify" checked></label>
-        <label class="setting">深色模式 <input type="checkbox" id="setDark" checked></label>
-        <label class="setting">图标大小 <input type="range" id="setIconSize" min="40" max="72" value="52"></label>
-        <p class="hint">原型设置仅保存在本页；正式版写入版本化 settings（core/settings）。</p>
+        <input id="settingsSearch" type="search" placeholder="搜索设置（名称/分组/键名，如 任务栏、hotkey）" autocomplete="off">
+        <div class="profile-bar" id="profileBar" aria-label="方案切换"></div>
+        <div class="settings-layout">
+          <nav class="settings-groups" id="settingsGroups" aria-label="设置分组"></nav>
+          <div class="settings-items" id="settingsItems"></div>
+        </div>
+        <div class="org-toolbar">
+          <label class="hint">导入冲突策略
+            <select id="backupPolicy">
+              <option value="merge">合并</option>
+              <option value="overwrite">覆盖</option>
+              <option value="skip">跳过</option>
+            </select>
+          </label>
+          <button class="widget-add" id="backupExport">导出备份 .dbbackup</button>
+          <button class="widget-add" id="backupImport">模拟导入备份</button>
+          <button class="widget-add" id="backupRestorePoint">创建恢复点</button>
+          <button class="widget-add" id="settingsReset">恢复全部默认</button>
+        </div>
+        <div class="org-plan" id="backupReport"></div>
+        <p class="hint">设置中心与 core/settings v4 同一张目录表（11 分组，类型/范围/默认值由
+          core 校验）；方案切换会真实改变主题、Dock 与灵动岛。备份为本地 .dbbackup 文件，
+          同步只指向你自己的同步盘文件夹，无账号无服务器，备份不含密码/token
+          （core/backup + docs/BACKUP_SYNC.md）。</p>
       </div>
     </div>
   </section>

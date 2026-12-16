@@ -36,6 +36,32 @@ const THEMES = [
   ["晴空", "#2563eb", "#06b6d4", "#eef4ff"],
 ];
 
+
+// Settings center state (batch 8): mirrors core/settings v4 defaults.
+// The full catalog lives in the settings-center section at the bottom;
+// Dock/island/theme read this same state so profile switches are real.
+const SETTINGS_STATE = {
+  themeId: "midnight-aurora", accentColor: "#7c5cff", darkMode: "auto",
+  uiScalePercent: 100, cornerRadius: 18, glassOpacity: 72, fontSize: 14,
+  dockEdge: "bottom", dockIconSize: 52, dockShowRunning: true,
+  dockMagnification: true, dockAutoHide: false, dockOpacity: 88,
+  taskbarAutoHide: false, dynamicIsland: true, islandPosition: "top-center",
+  islandAutoCollapseSec: 5, islandShowMusic: true, islandFullscreenHide: true,
+  widgetsEnabled: true, widgetGridSnap: true, widgetOpacity: 92,
+  widgetScale: 100, wallpaperId: "aurora-01", dynamicWallpaper: false,
+  dynamicFpsCap: 30, wallpaperPauseFullscreen: true,
+  wallpaperPauseBattery: true, organizerEnabled: true, fenceOpacity: 64,
+  fenceDoubleClickHide: true, organizerAutoClassify: true,
+  mediaEnabled: true, mediaHotkeys: true, mediaShowLyrics: true,
+  volumeStepPercent: 2, hotkeyLaunchpad: "Ctrl+Alt+L",
+  hotkeyRescueTaskbar: "Ctrl+Alt+T", hotkeySettings: "Ctrl+Alt+S",
+  hotkeyIsland: "Ctrl+Alt+I", autostart: false, performanceMode: "balanced",
+  animationLevel: "full", fpsCap: 60, reduceMotion: false,
+  highContrast: false, largeText: false, focusHighlight: true,
+  autoBackupEnabled: true, autoBackupKeep: 7, autoBackupIntervalHours: 24,
+  syncEnabled: false, syncFolder: "",
+};
+
 const $ = (s) => document.querySelector(s);
 
 function tickClock() {
@@ -101,7 +127,7 @@ document.querySelector(".panel-tabs").addEventListener("click", (e) => {
 // Dock: pinned, separator, running area (incl. UWP), separator, trash.
 // Running dots mark open programs; magnification follows the cursor.
 function renderDock() {
-  const showRunning = $("#setRunning").checked;
+  const showRunning = SETTINGS_STATE.dockShowRunning;
   const pinned = APPS.filter((a) => a.pinned);
   const running = APPS.filter((a) => a.running && !a.pinned);
   const item = (app) =>
@@ -121,7 +147,7 @@ renderDock();
 
 const dock = $("#dock");
 dock.addEventListener("mousemove", (e) => {
-  if (!$("#setMagnify").checked) return;
+  if (!SETTINGS_STATE.dockMagnification) return;
   dock.querySelectorAll(".dock-item").forEach((el) => {
     const rect = el.getBoundingClientRect();
     const dist = Math.abs(e.clientX - (rect.left + rect.width / 2));
@@ -137,14 +163,7 @@ dock.addEventListener("click", (e) => {
   if (el) $("#islandText").textContent = "DeskBrain · 已打开 " + el.dataset.name;
 });
 
-// Settings wiring.
-$("#setRunning").addEventListener("change", renderDock);
-$("#setDark").addEventListener("change", (e) => {
-  document.documentElement.dataset.theme = e.target.checked ? "dark" : "light";
-});
-$("#setIconSize").addEventListener("input", (e) => {
-  document.documentElement.style.setProperty("--icon-size", e.target.value + "px");
-});
+// Settings wiring lives in the settings-center section (batch 8).
 
 // Media center (batch 7): one shared media state drives the media tab,
 // the music widget and the island music activity. Demo data only -- the
@@ -686,3 +705,239 @@ $("#exportTheme").addEventListener("click", () => {
     "<span class=\"hint\">已导出当前主题为 carbon-lime-theme.dbpack（演示）；" +
     "正式版由 pack_import 写出 stored zip，可用 tools/pack_tool.py verify 校验。</span>";
 });
+
+// Settings center (batch 8): grouped catalog mirroring core/settings v4
+// (same keys/groups/types/ranges; core validates, this renders), search
+// filter, profile switching with real theme/Dock/island effects, and
+// backup export/import/restore-point demos mirroring core/backup
+// verdicts. No account, no server: backup is a local file, sync points
+// at the user's own sync-drive folder.
+const SETTING_GROUPS = [
+  ["appearance", "外观"], ["dock", "Dock"], ["island", "灵动岛"],
+  ["widgets", "组件"], ["wallpaper", "壁纸"], ["organizer", "桌面整理"],
+  ["media", "媒体"], ["hotkeys", "热键"], ["performance", "性能"],
+  ["accessibility", "无障碍"], ["backup", "备份与同步"],
+];
+// [key, group, label, type, min/max or choices]
+const SETTING_CATALOG = [
+  ["themeId", "appearance", "主题", "s"], ["accentColor", "appearance", "强调色", "s"],
+  ["darkMode", "appearance", "深色模式", "e", ["auto", "light", "dark"]],
+  ["uiScalePercent", "appearance", "界面缩放 %", "i", [80, 150]],
+  ["cornerRadius", "appearance", "圆角半径", "i", [0, 32]],
+  ["glassOpacity", "appearance", "玻璃不透明度 %", "i", [20, 100]],
+  ["fontSize", "appearance", "字体大小", "i", [11, 20]],
+  ["dockEdge", "dock", "Dock 位置", "e", ["bottom", "left", "right"]],
+  ["dockIconSize", "dock", "图标大小", "i", [32, 96]],
+  ["dockShowRunning", "dock", "显示运行区（已打开程序）", "b"],
+  ["dockMagnification", "dock", "放大镜效果", "b"],
+  ["dockAutoHide", "dock", "Dock 自动隐藏", "b"],
+  ["dockOpacity", "dock", "Dock 不透明度 %", "i", [20, 100]],
+  ["taskbarAutoHide", "dock", "任务栏自动隐藏（原生边缘唤出）", "b"],
+  ["dynamicIsland", "island", "启用灵动岛", "b"],
+  ["islandPosition", "island", "灵动岛位置", "e", ["top-center", "top-left", "top-right"]],
+  ["islandAutoCollapseSec", "island", "自动收起秒数", "i", [2, 30]],
+  ["islandShowMusic", "island", "音乐上岛", "b"],
+  ["islandFullscreenHide", "island", "全屏时隐藏", "b"],
+  ["widgetsEnabled", "widgets", "启用桌面组件", "b"],
+  ["widgetGridSnap", "widgets", "拖拽网格吸附", "b"],
+  ["widgetOpacity", "widgets", "组件不透明度 %", "i", [20, 100]],
+  ["widgetScale", "widgets", "组件缩放 %", "i", [80, 150]],
+  ["wallpaperId", "wallpaper", "壁纸", "s"],
+  ["dynamicWallpaper", "wallpaper", "动态壁纸", "b"],
+  ["dynamicFpsCap", "wallpaper", "动态壁纸帧率上限", "i", [15, 60]],
+  ["wallpaperPauseFullscreen", "wallpaper", "全屏应用时暂停", "b"],
+  ["wallpaperPauseBattery", "wallpaper", "电池供电时降帧", "b"],
+  ["organizerEnabled", "organizer", "启用桌面分区", "b"],
+  ["fenceOpacity", "organizer", "分区不透明度 %", "i", [0, 100]],
+  ["fenceDoubleClickHide", "organizer", "双击隐藏图标（不藏任务栏）", "b"],
+  ["organizerAutoClassify", "organizer", "新文件自动分类", "b"],
+  ["mediaEnabled", "media", "启用媒体中心", "b"],
+  ["mediaHotkeys", "media", "媒体键控制", "b"],
+  ["mediaShowLyrics", "media", "显示歌词", "b"],
+  ["volumeStepPercent", "media", "音量步进 %", "i", [1, 10]],
+  ["hotkeyLaunchpad", "hotkeys", "启动台", "s"],
+  ["hotkeyRescueTaskbar", "hotkeys", "找回任务栏", "s"],
+  ["hotkeySettings", "hotkeys", "设置中心", "s"],
+  ["hotkeyIsland", "hotkeys", "灵动岛展开/收起", "s"],
+  ["autostart", "performance", "开机自启", "b"],
+  ["performanceMode", "performance", "性能模式", "e", ["balanced", "performance", "battery"]],
+  ["animationLevel", "performance", "动画等级", "e", ["full", "reduced", "off"]],
+  ["fpsCap", "performance", "界面帧率上限", "i", [30, 144]],
+  ["reduceMotion", "accessibility", "减少动态效果", "b"],
+  ["highContrast", "accessibility", "高对比度", "b"],
+  ["largeText", "accessibility", "大字体", "b"],
+  ["focusHighlight", "accessibility", "焦点高亮", "b"],
+  ["autoBackupEnabled", "backup", "自动备份", "b"],
+  ["autoBackupKeep", "backup", "保留恢复点份数", "i", [1, 30]],
+  ["autoBackupIntervalHours", "backup", "自动备份间隔（小时）", "i", [1, 168]],
+  ["syncEnabled", "backup", "同步到本地文件夹", "b"],
+  ["syncFolder", "backup", "同步文件夹", "s"],
+];
+const SETTINGS_DEFAULTS = { ...SETTINGS_STATE };
+let settingsGroup = "appearance";
+const PROFILES = [
+  { id: "daily", name: "日常", theme: 0, overrides: {} },
+  { id: "work", name: "工作", theme: 5,
+    overrides: { themeId: "graphite-gold", animationLevel: "reduced", mediaShowLyrics: false } },
+  { id: "game", name: "游戏", theme: 2,
+    overrides: { themeId: "neon-night", performanceMode: "performance", fpsCap: 144,
+                 widgetsEnabled: false, islandShowMusic: false, dockIconSize: 44 } },
+  { id: "minimal", name: "极简", theme: 6,
+    overrides: { themeId: "paper-light", darkMode: "light", dockShowRunning: false,
+                 dockMagnification: false, widgetsEnabled: false,
+                 organizerEnabled: false, dynamicIsland: false,
+                 animationLevel: "off", reduceMotion: true } },
+];
+let activeProfile = "daily";
+const profileStates = {};
+for (const p of PROFILES)
+  profileStates[p.id] = { ...SETTINGS_DEFAULTS, ...p.overrides };
+
+function applySettingsEffects() {
+  const s = SETTINGS_STATE;
+  document.documentElement.dataset.theme =
+    s.darkMode === "light" ? "light" : "dark";
+  document.documentElement.style.setProperty("--icon-size", s.dockIconSize + "px");
+  document.documentElement.style.setProperty("--db-accent", s.accentColor);
+  document.documentElement.style.setProperty("--db-radius", s.cornerRadius + "px");
+  document.body.style.fontSize = s.fontSize + "px";
+  $("#island").style.display = s.dynamicIsland ? "" : "none";
+  renderDock();
+}
+function renderProfiles() {
+  $("#profileBar").innerHTML = "<span class=\"hint\">方案</span>" +
+    PROFILES.map((p) =>
+      `<button class="island-btn${p.id === activeProfile ? " active" : ""}" ` +
+      `data-profile="${p.id}">${p.name}</button>`).join("") +
+    "<span class=\"hint\">切换真实改变主题/Dock/灵动岛；改动存回原方案</span>";
+}
+function renderSettingsGroups() {
+  $("#settingsGroups").innerHTML = SETTING_GROUPS.map(([id, label]) =>
+    `<button data-group="${id}" class="${id === settingsGroup ? "active" : ""}">${label}</button>`).join("");
+}
+function settingControl([key, , , type, extra]) {
+  const value = SETTINGS_STATE[key];
+  if (type === "b")
+    return `<input type="checkbox" data-key="${key}" ${value ? "checked" : ""}>`;
+  if (type === "e")
+    return `<select data-key="${key}">` + extra.map((choice) =>
+      `<option ${choice === value ? "selected" : ""}>${choice}</option>`).join("") + "</select>";
+  if (type === "i")
+    return `<span class="setting-range"><input type="range" data-key="${key}" ` +
+      `min="${extra[0]}" max="${extra[1]}" value="${value}">` +
+      `<span>${value}</span></span>`;
+  return `<input type="text" data-key="${key}" value="${value}" size="16">`;
+}
+function renderSettingsItems() {
+  const query = $("#settingsSearch").value.trim().toLowerCase();
+  const groupLabel = Object.fromEntries(SETTING_GROUPS);
+  const visible = SETTING_CATALOG.filter(([key, group, label]) =>
+    query
+      ? key.toLowerCase().includes(query) || label.includes(query) ||
+        group.includes(query) || groupLabel[group].includes(query)
+      : group === settingsGroup);
+  $("#settingsItems").innerHTML = visible.map((item) =>
+    `<label class="setting"><span>${query ? groupLabel[item[1]] + " · " : ""}${item[2]}` +
+    `<span class="hint"> ${item[0]}</span></span>${settingControl(item)}</label>`).join("") ||
+    "<p class=\"hint\">没有匹配的设置</p>";
+}
+function renderSettingsCenter() {
+  renderProfiles(); renderSettingsGroups(); renderSettingsItems();
+}
+$("#profileBar").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-profile]");
+  if (!btn || btn.dataset.profile === activeProfile) return;
+  profileStates[activeProfile] = { ...SETTINGS_STATE }; // save outgoing
+  activeProfile = btn.dataset.profile;
+  Object.assign(SETTINGS_STATE, profileStates[activeProfile]);
+  const profile = PROFILES.find((p) => p.id === activeProfile);
+  const [, accent, accent2] = THEMES[profile.theme];
+  SETTINGS_STATE.accentColor = accent;
+  document.documentElement.style.setProperty("--db-accent-2", accent2);
+  applySettingsEffects();
+  renderSettingsCenter();
+});
+$("#settingsGroups").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-group]");
+  if (!btn) return;
+  settingsGroup = btn.dataset.group;
+  $("#settingsSearch").value = "";
+  renderSettingsGroups(); renderSettingsItems();
+});
+$("#settingsSearch").addEventListener("input", renderSettingsItems);
+$("#settingsItems").addEventListener("change", (e) => {
+  const el = e.target.closest("[data-key]");
+  if (!el) return;
+  const key = el.dataset.key;
+  const item = SETTING_CATALOG.find((entry) => entry[0] === key);
+  if (item[3] === "b") SETTINGS_STATE[key] = el.checked;
+  else if (item[3] === "i") SETTINGS_STATE[key] = +el.value;
+  else SETTINGS_STATE[key] = el.value;
+  applySettingsEffects();
+  if (item[3] === "i") renderSettingsItems(); // refresh the value label
+});
+$("#settingsReset").addEventListener("click", () => {
+  Object.assign(SETTINGS_STATE, SETTINGS_DEFAULTS);
+  profileStates[activeProfile] = { ...SETTINGS_STATE };
+  applySettingsEffects();
+  renderSettingsCenter();
+  $("#backupReport").innerHTML =
+    "<span class=\"hint\">全部设置已恢复默认（固定应用保留，演示）。</span>";
+});
+// Backup demos: same verdicts core/backup would give.
+const restorePoints = [];
+$("#backupExport").addEventListener("click", () => {
+  const manifest = {
+    formatVersion: 1, appVersion: "0.8.0",
+    createdAt: Math.floor(Date.now() / 1000), deviceName: "prototype",
+    restorePoint: false,
+    items: ["settings", "layouts", "pack-list", "plugin-list", "profiles"],
+    entries: [
+      { path: "settings.json", sha256: "(演示哈希)", bytes: 1234 },
+      { path: "profiles.json", sha256: "(演示哈希)", bytes: 2400 },
+      { path: "layouts/widgets.json", sha256: "(演示哈希)", bytes: 800 },
+    ],
+    settings: { version: 4, ...SETTINGS_STATE },
+  };
+  const blob = new Blob([JSON.stringify(manifest, null, 2)],
+                        { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "deskbrain-backup-demo.dbbackup.json";
+  link.click();
+  URL.revokeObjectURL(link.href);
+  $("#backupReport").innerHTML =
+    "<strong>导出报告（演示）</strong><ul>" +
+    "<li>包含 settings/layouts/pack-list/plugin-list/profiles，共 3 个文件</li>" +
+    "<li>凭据类文件（password/token/…）不进入备份 ✓</li>" +
+    "<li>正式版写出 .dbbackup（stored zip + SHA-256 清单），此处下载清单 JSON 演示</li></ul>";
+});
+$("#backupImport").addEventListener("click", () => {
+  const policy = $("#backupPolicy").value;
+  const rows = {
+    merge: ["settings.json：合并（备份值优先，固定应用保留）",
+            "profiles.json：合并（本地方案保留）",
+            "layouts/widgets.json：不可合并 → 保留 .from-backup 副本"],
+    overwrite: ["settings.json：覆盖", "profiles.json：覆盖",
+                "layouts/widgets.json：覆盖"],
+    skip: ["settings.json：跳过冲突，保留现有", "profiles.json：跳过冲突",
+           "layouts/widgets.json：跳过冲突"],
+  }[policy];
+  $("#backupReport").innerHTML =
+    "<strong>导入校验报告（演示）</strong><ul>" +
+    "<li>格式 v1 / 应用 0.8.0，路径安全与 SHA-256 全部通过 ✓</li>" +
+    rows.map((row) => `<li>${row}</li>`).join("") + "</ul>";
+});
+$("#backupRestorePoint").addEventListener("click", () => {
+  restorePoints.unshift(new Date().toLocaleTimeString("zh-CN"));
+  const keep = SETTINGS_STATE.autoBackupKeep;
+  const pruned = Math.max(0, restorePoints.length - keep);
+  restorePoints.length = Math.min(restorePoints.length, keep);
+  $("#backupReport").innerHTML =
+    `<span class="hint">恢复点已创建（演示）。现有 ${restorePoints.length} 份` +
+    `（${restorePoints.join("、")}），保留上限 ${keep} 份` +
+    (pruned ? `，已清理最旧 ${pruned} 份` : "") +
+    "；手动导出的备份永不自动删除。</span>";
+});
+renderSettingsCenter();
+applySettingsEffects();
