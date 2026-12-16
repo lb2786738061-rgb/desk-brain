@@ -4,6 +4,7 @@
 #include "deskbrain/desktop_organizer.h"
 #include "deskbrain/display_layout.h"
 #include "deskbrain/dynamic_island.h"
+#include "deskbrain/media_session.h"
 #include "deskbrain/pack_manager.h"
 #include "deskbrain/dynamic_wallpaper.h"
 #include "deskbrain/plugin_registry.h"
@@ -145,7 +146,7 @@ private:
 // GDI+ capsule painting: waveform bars for music, progress ring for
 // timer/download/charging, icon+text otherwise; click jumps to the
 // primary activity's action target. Activity sources are callbacks the
-// app feeds (media session is a placeholder until WinRT plumbing lands).
+// app feeds; music comes from MediaControl's OS media session (batch 7).
 // NOT yet verified on a real Windows desktop.
 class IslandWindow {
 public:
@@ -155,8 +156,11 @@ public:
     bool Create(const ShellOptions& options, Callbacks callbacks);
     void UpsertActivity(const island::Activity& activity);
     void RemoveActivity(const std::string& id);
-    // Convenience sources: media-session placeholder, countdown timer,
-    // download progress (host reports bytes; core model stores 0..1).
+    // Convenience sources: countdown timer, download progress (host
+    // reports bytes; core model stores 0..1), and music. ShowMusic with
+    // a core media::Session is the real path (batch 7): the activity is
+    // built by media::ToIslandActivity from the OS media session.
+    void ShowMusic(const media::Session& session);
     void ShowMusic(const std::string& title, const std::string& artist,
                    double progress, const std::string& actionTarget);
     void ShowTimer(const std::string& label, double progress);
@@ -239,4 +243,49 @@ std::wstring PickPackFile(void* ownerHwnd);
 // WM_DROPFILES handle (HDROP passed as void* to keep windows.h out).
 void EnablePackDrop(void* hwnd);
 std::vector<std::wstring> DroppedPackPaths(void* hDrop);
+
+// Music + media center (batch 7). Reads the OS media sessions
+// (GlobalSystemMediaTransportControls via C++/WinRT, Win10 1809+) that
+// QQ音乐 / 网易云 / browsers already publish -- no platform-private API
+// is touched. A worker thread owns the WinRT apartment and the session
+// events; the UI thread only reads the cached core media::Session
+// snapshot and issues transport commands. System volume goes through
+// IAudioEndpointVolume (mmdeviceapi). Any failure (old Windows, no
+// sessions, WinRT unavailable) degrades to "no session", never a crash.
+// NOT yet verified on a real Windows desktop.
+class MediaControl {
+public:
+    struct Callbacks {
+        // Fired on the worker thread when the selected session changes
+        // (track/state/source); the host marshals to its UI thread.
+        std::function<void(const media::Session&)> onSessionChanged;
+        std::function<void()> onSessionsCleared;
+    };
+    bool Start(Callbacks callbacks); // false = media sessions unavailable
+    void Stop();
+    bool Available() const;
+    // Cached snapshot, ranked by core media::RankSessions (best first).
+    std::vector<media::Session> Sessions() const;
+    bool Current(media::Session* out) const; // false when nothing plays
+    // Transport commands to the current session; each returns false
+    // when there is no session or the source disallows the action.
+    bool Play();
+    bool Pause();
+    bool Toggle();
+    bool Next();
+    bool Previous();
+    bool Seek(double positionSeconds);
+    // Cover art bytes of the current session (PNG/JPEG as published);
+    // empty when the source provides none. Placeholder-grade: read on
+    // demand, capped, never decoded here.
+    std::vector<unsigned char> CoverBytes();
+    // System volume (default render endpoint).
+    media::VolumeState Volume() const;
+    bool SetVolume(double level);
+    bool StepVolume(int steps); // media-key stepping via core model
+    bool ToggleMute();
+private:
+    struct Impl;
+    Impl* impl_ = nullptr;
+};
 } // namespace deskbrain::platform::windows

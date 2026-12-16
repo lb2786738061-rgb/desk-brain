@@ -146,17 +146,204 @@ $("#setIconSize").addEventListener("input", (e) => {
   document.documentElement.style.setProperty("--icon-size", e.target.value + "px");
 });
 
-// Music widget fake progress.
-let playing = false, progress = 32;
-$("#playBtn").addEventListener("click", () => {
-  playing = !playing;
-  $("#playBtn").textContent = playing ? "❚❚" : "▶";
+// Media center (batch 7): one shared media state drives the media tab,
+// the music widget and the island music activity. Demo data only -- the
+// Windows host feeds real OS media sessions (GSMTC) in this same shape;
+// no music-platform API is involved. Mirrors core media_session
+// (session selection, seek clamp, volume), lyrics (LRC parse/current
+// line) and audio_visualizer (attack/decay/peak) rules.
+function makeLrc(title, artist, lines, duration) {
+  const step = duration / (lines.length + 1);
+  const stamp = (s) => {
+    const m = Math.floor(s / 60), sec = s - m * 60;
+    return `[${String(m).padStart(2, "0")}:${sec.toFixed(2).padStart(5, "0")}]`;
+  };
+  return `[ti:${title}]\n[ar:${artist}]\n` +
+    lines.map((line, i) => stamp(step * (i + 1)) + line).join("\n");
+}
+function parseLrc(text) { // mirrors core lyrics::ParseLrc (subset)
+  const lines = [];
+  for (const row of text.split("\n")) {
+    const tags = [...row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    if (!tags.length) continue;
+    const body = row.replace(/(\[[^\]]*\])+/g, "").trim();
+    for (const tag of tags)
+      lines.push({ time: +tag[1] * 60 + +tag[2], text: body });
+  }
+  return lines.sort((a, b) => a.time - b.time);
+}
+const MEDIA_SOURCES = [
+  { id: "radio", app: "DeskBrain Radio", badge: "示例会话", tracks: [
+    { title: "Lo-fi Beats", artist: "DeskBrain Radio", album: "桌面电台", duration: 180,
+      cover: "linear-gradient(140deg,#7c5cff,#2dd4bf)",
+      lyrics: ["午后的光落在键盘上", "节拍轻轻推着窗", "代码和咖啡都刚刚好", "桌面安静得像海港", "把烦恼调成静音", "让旋律陪我们远航"] },
+    { title: "Aurora Sketch", artist: "DeskBrain Radio", album: "桌面电台", duration: 204,
+      cover: "linear-gradient(140deg,#0f766e,#312e81)",
+      lyrics: ["极光在屏幕上醒来", "绿色的河漫过夜空", "我们把愿望写进便签", "贴在星星够得着的地方", "风把云吹成薄荷糖", "天亮之前再听一遍"] },
+  ]},
+  { id: "qqmusic", app: "QQ音乐", badge: "系统会话演示", tracks: [
+    { title: "极光之夜", artist: "示例歌手", album: "夜空专辑", duration: 214,
+      cover: "linear-gradient(140deg,#134e4a,#2dd4bf)",
+      lyrics: ["城市的灯一盏盏熄灭", "极光在窗外慢慢展开", "你说今晚的风很轻", "轻得能托起所有梦", "我们数着星星回家", "把夜色装进口袋"] },
+    { title: "城市微光", artist: "示例歌手", album: "夜空专辑", duration: 196,
+      cover: "linear-gradient(140deg,#1e3a8a,#f472b6)",
+      lyrics: ["霓虹在雨里开花", "地铁穿过凌晨的站", "你的消息亮了一下", "像一颗小小的太阳", "城市再大也不怕", "微光会找到方向"] },
+  ]},
+  { id: "netease", app: "网易云音乐", badge: "系统会话演示", tracks: [
+    { title: "海边信件", artist: "示例乐队", album: "潮汐", duration: 187,
+      cover: "linear-gradient(140deg,#0369a1,#7dd3fc)",
+      lyrics: ["把信折成一只小船", "放进退潮的海湾", "浪花替我读完它", "再把回音寄回岸边", "贝壳里藏着夏天", "风一吹就沙沙响"] },
+    { title: "山间电台", artist: "示例乐队", album: "潮汐", duration: 223,
+      cover: "linear-gradient(140deg,#065f46,#a3e635)",
+      lyrics: ["山间的电台开播了", "松涛是它的开场白", "云朵飘过信号塔", "把歌声带到山外", "我们在山顶生火", "听星星慢慢落下来"] },
+  ]},
+  { id: "browser", app: "浏览器", badge: "系统会话演示", tracks: [
+    { title: "Lo-fi Beats (Live)", artist: "网页播放器", album: "直播", duration: 3600,
+      cover: "linear-gradient(140deg,#334155,#0ea5e9)",
+      lyrics: ["直播间的灯还亮着", "节拍陪着深夜的人", "弹幕飘过像流星", "愿你今晚好梦"] },
+  ]},
+];
+let islandKind = "music"; // shared with the island demo below
+const media = {
+  source: 0, playing: false, volume: 0.5, muted: false, seeking: false,
+  perSource: MEDIA_SOURCES.map(() => ({ track: 0, position: 42 })),
+};
+const mediaSource = () => MEDIA_SOURCES[media.source];
+const mediaState = () => media.perSource[media.source];
+const mediaTrack = () => mediaSource().tracks[mediaState().track];
+let mediaLyrics = [];
+const fmtTime = (s) => {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" +
+    String(sec).padStart(2, "0");
+};
+function renderMediaSources() {
+  $("#mediaSources").innerHTML = MEDIA_SOURCES.map((source, i) =>
+    `<button data-source="${i}" class="${i === media.source ? "active" : ""}">` +
+    `${source.app}<span class="dyn-badge">${i === media.source
+      ? (media.playing ? "正在播放" : "已暂停") : source.badge}</span></button>`).join("");
+}
+function renderMediaTrack() {
+  const track = mediaTrack(), source = mediaSource();
+  $("#mediaTitle").textContent = track.title;
+  $("#mediaArtist").textContent = track.artist;
+  $("#mediaAlbum").textContent = `${track.album} · 来源：${source.app}（${source.badge}）`;
+  $("#mediaCover").style.background = track.cover;
+  $("#musicCover").style.background = track.cover;
+  $("#musicTitle").textContent = track.title;
+  $("#musicArtist").textContent = track.artist;
+  $("#mediaDur").textContent = fmtTime(track.duration);
+  mediaLyrics = parseLrc(makeLrc(track.title, track.artist,
+                                 track.lyrics, track.duration));
+  $("#mediaLyrics").innerHTML = mediaLyrics.map((line, i) =>
+    `<li data-i="${i}">${line.text}</li>`).join("");
+  renderMediaSources();
+  syncMediaProgress();
+  syncIslandMusic();
+}
+function syncMediaProgress() {
+  const track = mediaTrack(), pos = mediaState().position;
+  if (!media.seeking) $("#mediaSeek").value = String(Math.round(pos / track.duration * 1000));
+  $("#mediaPos").textContent = fmtTime(pos);
+  $("#progressBar").style.width = (pos / track.duration * 100) + "%";
+  let current = -1;
+  mediaLyrics.forEach((line, i) => { if (pos >= line.time) current = i; });
+  document.querySelectorAll("#mediaLyrics li").forEach((li, i) => {
+    const active = i === current;
+    if (active && !li.classList.contains("active"))
+      li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    li.classList.toggle("active", active);
+    li.classList.toggle("next", i === current + 1);
+  });
+}
+function syncMediaButtons() {
+  $("#mediaPlay").textContent = media.playing ? "❚❚" : "▶";
+  $("#playBtn").textContent = media.playing ? "❚❚" : "▶";
+  $("#mediaMute").textContent = media.muted || media.volume === 0 ? "🔇" : "🔊";
+  $("#mediaVolume").value = String(Math.round(media.volume * 100));
+  $("#mediaVolumeLabel").textContent =
+    (media.muted ? "静音 · " : "") + Math.round(media.volume * 100) + "%";
+  renderMediaSources();
+  syncIslandMusic();
+}
+function mediaToggle() { media.playing = !media.playing; syncMediaButtons(); }
+function mediaStep(delta) {
+  const state = mediaState(), count = mediaSource().tracks.length;
+  state.track = (state.track + delta + count) % count;
+  state.position = 0;
+  renderMediaTrack();
+}
+$("#mediaPlay").addEventListener("click", mediaToggle);
+$("#playBtn").addEventListener("click", mediaToggle);
+$("#mediaNext").addEventListener("click", () => mediaStep(1));
+$("#mediaPrev").addEventListener("click", () => mediaStep(-1));
+$("#mediaSources").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-source]");
+  if (!btn) return;
+  media.source = +btn.dataset.source; // session switch, position kept per source
+  renderMediaTrack();
+  syncMediaButtons();
+});
+$("#mediaSeek").addEventListener("pointerdown", () => { media.seeking = true; });
+$("#mediaSeek").addEventListener("pointerup", () => { media.seeking = false; });
+$("#mediaSeek").addEventListener("input", (e) => {
+  mediaState().position = +e.target.value / 1000 * mediaTrack().duration;
+  syncMediaProgress();
+});
+$("#mediaVolume").addEventListener("input", (e) => {
+  media.volume = +e.target.value / 100;
+  if (media.volume > 0) media.muted = false;
+  syncMediaButtons();
+});
+$("#mediaMute").addEventListener("click", () => {
+  media.muted = !media.muted;
+  syncMediaButtons();
 });
 setInterval(() => {
-  if (!playing) return;
-  progress = (progress + 1) % 100;
-  $("#progressBar").style.width = progress + "%";
-}, 500);
+  if (!media.playing) return;
+  const state = mediaState();
+  state.position += 0.25;
+  if (state.position >= mediaTrack().duration) { mediaStep(1); return; }
+  syncMediaProgress();
+}, 250);
+// Spectrum demo: sine-mixture levels through core-style smoothing
+// (attack 0.65 / decay 0.14 / peak decay 0.012, 32 bars).
+const spectrum = { heights: new Array(32).fill(0), peaks: new Array(32).fill(0) };
+function drawSpectrum(now) {
+  requestAnimationFrame(drawSpectrum);
+  const canvas = $("#mediaSpectrum");
+  if (!$("#tab-media").classList.contains("active")) return;
+  const ctx = canvas.getContext("2d");
+  const { width, height } = canvas;
+  ctx.clearRect(0, 0, width, height);
+  const barWidth = width / 32;
+  for (let i = 0; i < 32; i++) {
+    const t = now / 1000;
+    const level = media.playing
+      ? Math.max(0.02, Math.min(1,
+          0.45 + 0.35 * Math.sin(t * 2.1 + i * 0.55) *
+                 Math.sin(t * 0.7 + i * 0.13) +
+          0.2 * Math.sin(t * 5.3 + i * 1.7) * (1 - i / 40)))
+      : 0;
+    const rate = level > spectrum.heights[i] ? 0.65 : 0.14;
+    spectrum.heights[i] += (level - spectrum.heights[i]) * rate;
+    spectrum.peaks[i] = Math.max(spectrum.heights[i],
+                                 spectrum.peaks[i] - 0.012);
+    const h = spectrum.heights[i] * (height - 8);
+    const gradient = ctx.createLinearGradient(0, height, 0, 0);
+    gradient.addColorStop(0, "#7c5cff");
+    gradient.addColorStop(1, "#2dd4bf");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(i * barWidth + 2, height - h, barWidth - 4, h);
+    ctx.fillStyle = "rgba(244,114,182,.9)";
+    ctx.fillRect(i * barWidth + 2,
+                 height - spectrum.peaks[i] * (height - 8) - 2, barWidth - 4, 2);
+  }
+}
+requestAnimationFrame(drawSpectrum);
+renderMediaTrack();
+syncMediaButtons();
 
 // Dynamic wallpapers: 12 self-contained scenes under
 // resources/dynamic-wallpapers/ (manifest mirrors core policy tiers).
@@ -255,7 +442,15 @@ const ISLAND_ACTIVITIES = {
   call:         { icon: "☎", title: "来电 · brain", sub: "全屏时也会穿透显示", progress: -1 },
 };
 let islandTimer = null, islandProgressTimer = null;
+function syncIslandMusic() {
+  if (islandKind !== "music") return;
+  const track = mediaTrack();
+  $("#islandText").textContent = track.title;
+  $("#islandSub").textContent = track.artist + " · " +
+    (media.playing ? "正在播放" : "已暂停") + " · " + mediaSource().app;
+}
 function setIsland(kind) {
+  islandKind = kind;
   const a = ISLAND_ACTIVITIES[kind];
   const island = $("#island");
   $("#islandIcon").textContent = a.icon;
@@ -269,6 +464,7 @@ function setIsland(kind) {
     $("#islandArc").style.strokeDashoffset = String(94.2 * (1 - a.progress));
   document.querySelectorAll("#islandSwitch button").forEach((b) =>
     b.classList.toggle("active", b.dataset.kind === kind));
+  if (kind === "music") syncIslandMusic();
   clearTimeout(islandTimer); clearInterval(islandProgressTimer);
   if (a.transient) // notification expires -> back to ambient music
     islandTimer = setTimeout(() => setIsland("music"), a.transient);

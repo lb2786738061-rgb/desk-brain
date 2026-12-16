@@ -10,9 +10,21 @@ namespace {
 using namespace deskbrain::platform::windows;
 using deskbrain::settings::Settings;
 constexpr UINT kTrayMessage = WM_APP + 1;
+constexpr UINT kMediaSessionMessage = WM_APP + 2; // lParam: media::Session*
+constexpr UINT kMediaClearedMessage = WM_APP + 3;
 constexpr int kHotkeyLaunchpad = 1;
 constexpr int kHotkeyRescue = 2;
-enum MenuId { kMenuSettings = 10, kMenuLaunchpad, kMenuRescue, kMenuAutostart, kMenuExit };
+// Media keys (batch 7): RegisterHotKey captures them, so forwarding to
+// the current OS media session happens exactly once (no double-skip).
+// Volume keys step the endpoint volume via core media::StepVolume; the
+// system volume OSD will not show while DeskBrain owns the keys.
+constexpr int kHotkeyMediaToggle = 3;
+constexpr int kHotkeyMediaNext = 4;
+constexpr int kHotkeyMediaPrev = 5;
+constexpr int kHotkeyVolumeUp = 6;
+constexpr int kHotkeyVolumeDown = 7;
+constexpr int kHotkeyVolumeMute = 8;
+enum MenuId { kMenuSettings = 10, kMenuLaunchpad, kMenuRescue, kMenuAutostart, kMenuMediaToggle, kMenuExit };
 enum ControlId { kCtlAutoHide = 100, kCtlMagnify, kCtlAutostart, kCtlRescue, kCtlClose };
 
 struct App {
@@ -24,6 +36,9 @@ struct App {
     TaskbarGuard taskbarGuard;
     DockWindow dock;
     LaunchpadWindow launchpad;
+    IslandWindow island;
+    MediaControl media;
+    std::string islandMusicId; // activity id to remove when sessions clear
     NOTIFYICONDATAW tray{};
 
     void ApplySettings() {
@@ -72,6 +87,7 @@ struct App {
         AppendMenuW(menu, MF_STRING, kMenuLaunchpad, L"打开启动台\tCtrl+Alt+L");
         AppendMenuW(menu, MF_STRING, kMenuSettings, L"设置");
         AppendMenuW(menu, MF_STRING, kMenuRescue, L"找回任务栏\tCtrl+Alt+T");
+        AppendMenuW(menu, MF_STRING, kMenuMediaToggle, L"播放/暂停\t媒体键");
         AppendMenuW(menu, MF_STRING | (AutostartEnabled() ? MF_CHECKED : 0),
                     kMenuAutostart, L"开机自启");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -87,6 +103,7 @@ struct App {
         case kMenuLaunchpad: launchpad.Toggle(); break;
         case kMenuRescue: RescueTaskbar(); break;
         case kMenuAutostart: SetAutostart(!AutostartEnabled()); break;
+        case kMenuMediaToggle: media.Toggle(); break;
         case kMenuExit: DestroyWindow(host); break;
         case kCtlAutoHide:
             settings.taskbarAutoHide = !settings.taskbarAutoHide; ApplySettings(); break;
@@ -107,6 +124,26 @@ struct App {
         case WM_HOTKEY:
             if (wp == kHotkeyLaunchpad) launchpad.Toggle();
             if (wp == kHotkeyRescue) RescueTaskbar();
+            if (wp == kHotkeyMediaToggle) media.Toggle();
+            if (wp == kHotkeyMediaNext) media.Next();
+            if (wp == kHotkeyMediaPrev) media.Previous();
+            if (wp == kHotkeyVolumeUp) media.StepVolume(1);
+            if (wp == kHotkeyVolumeDown) media.StepVolume(-1);
+            if (wp == kHotkeyVolumeMute) media.ToggleMute();
+            return 0;
+        case kMediaSessionMessage: {
+            // Posted from MediaControl's worker thread; we own the copy.
+            auto* session = reinterpret_cast<deskbrain::media::Session*>(lp);
+            if (session) {
+                islandMusicId = "music:" + session->id;
+                island.ShowMusic(*session);
+                delete session;
+            }
+            return 0;
+        }
+        case kMediaClearedMessage:
+            if (!islandMusicId.empty()) island.RemoveActivity(islandMusicId);
+            islandMusicId.clear();
             return 0;
         case WM_COMMAND:
             Command(LOWORD(wp));
@@ -173,6 +210,27 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     callbacks.onPinToggle = [&app](const std::string& path) { app.TogglePin(path); };
     app.launchpad.Create(app.options);
     app.dock.Create(app.options, callbacks);
+    if (app.options.dynamicIsland) {
+        IslandWindow::Callbacks islandCallbacks;
+        islandCallbacks.onClickJump = [](const std::string&) {
+            // TODO(batch 7+): activate the source app window by id.
+        };
+        app.island.Create(app.options, islandCallbacks);
+    }
+    // OS media sessions -> island music activity. Unavailable (old
+    // Windows / no WinRT) simply means no music activity, never a crash.
+    MediaControl::Callbacks mediaCallbacks;
+    mediaCallbacks.onSessionChanged =
+        [&app](const deskbrain::media::Session& session) {
+            auto* copy = new deskbrain::media::Session(session);
+            if (!PostMessageW(app.host, kMediaSessionMessage, 0,
+                              reinterpret_cast<LPARAM>(copy)))
+                delete copy; // host already gone (shutdown race)
+        };
+    mediaCallbacks.onSessionsCleared = [&app] {
+        PostMessageW(app.host, kMediaClearedMessage, 0, 0);
+    };
+    app.media.Start(mediaCallbacks);
 
     app.tray.cbSize = sizeof(app.tray);
     app.tray.hWnd = app.host;
@@ -185,6 +243,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
 
     RegisterHotKey(app.host, kHotkeyLaunchpad, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'L');
     RegisterHotKey(app.host, kHotkeyRescue, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'T');
+    RegisterHotKey(app.host, kHotkeyMediaToggle, MOD_NOREPEAT, VK_MEDIA_PLAY_PAUSE);
+    RegisterHotKey(app.host, kHotkeyMediaNext, MOD_NOREPEAT, VK_MEDIA_NEXT_TRACK);
+    RegisterHotKey(app.host, kHotkeyMediaPrev, MOD_NOREPEAT, VK_MEDIA_PREV_TRACK);
+    RegisterHotKey(app.host, kHotkeyVolumeUp, MOD_NOREPEAT, VK_VOLUME_UP);
+    RegisterHotKey(app.host, kHotkeyVolumeDown, MOD_NOREPEAT, VK_VOLUME_DOWN);
+    RegisterHotKey(app.host, kHotkeyVolumeMute, MOD_NOREPEAT, VK_VOLUME_MUTE);
 
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
@@ -194,7 +258,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
 
     UnregisterHotKey(app.host, kHotkeyLaunchpad);
     UnregisterHotKey(app.host, kHotkeyRescue);
+    UnregisterHotKey(app.host, kHotkeyMediaToggle);
+    UnregisterHotKey(app.host, kHotkeyMediaNext);
+    UnregisterHotKey(app.host, kHotkeyMediaPrev);
+    UnregisterHotKey(app.host, kHotkeyVolumeUp);
+    UnregisterHotKey(app.host, kHotkeyVolumeDown);
+    UnregisterHotKey(app.host, kHotkeyVolumeMute);
     Shell_NotifyIconW(NIM_DELETE, &app.tray);
+    app.media.Stop();
+    app.island.Destroy();
     app.dock.Destroy();
     app.launchpad.Destroy();
     app.taskbarGuard.Restore(); // always hand the taskbar back as we found it

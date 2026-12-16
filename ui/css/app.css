@@ -179,3 +179,39 @@ html[data-theme="light"] .org-fence,html[data-theme="light"] .org-loose{backgrou
 .store-preview{display:flex;align-items:center;justify-content:center;height:90px;border-radius:12px;color:#fff;font-weight:600}
 .store-actions{display:flex;gap:8px}
 .store-detail{margin:12px 0}
+
+/* Media center (batch 7). */
+.media-sources{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.media-sources button{border:1px solid var(--db-border);background:rgba(127,140,180,.14);
+  color:var(--db-text);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13.5px;
+  display:inline-flex;gap:8px;align-items:center}
+.media-sources button.active{background:var(--db-accent);color:#fff}
+.media-main{display:flex;gap:20px;align-items:flex-start}
+.media-cover{width:150px;height:150px;border-radius:22px;flex:none;display:grid;
+  place-items:center;font-size:56px;color:rgba(255,255,255,.9);
+  box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.media-info{flex:1;min-width:0}
+.media-title{font-size:26px;font-weight:700}
+.media-artist{color:var(--db-text-muted);margin:2px 0 8px}
+#mediaSpectrum{display:block;width:100%;height:72px;margin:6px 0}
+.media-progress{display:flex;align-items:center;gap:10px;font-size:12.5px;
+  color:var(--db-text-muted)}
+.media-progress input{flex:1;accent-color:var(--db-accent)}
+.media-controls{display:flex;align-items:center;gap:10px;margin-top:10px}
+.media-controls button{border:1px solid var(--db-border);background:rgba(127,140,180,.14);
+  color:var(--db-text);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:16px}
+.media-controls button:hover{transform:scale(1.07)}
+.media-controls .media-play{width:54px;height:54px;background:var(--db-accent);
+  color:#fff;font-size:19px;border:0}
+.media-volume{display:inline-flex;align-items:center;gap:8px;margin-left:auto;
+  font-size:12.5px;color:var(--db-text-muted)}
+.media-volume button{width:38px;height:38px;font-size:15px}
+.media-volume input{width:110px;accent-color:var(--db-accent)}
+.media-lyrics{list-style:none;margin:16px 0 8px;padding:12px 16px;max-height:168px;
+  overflow-y:auto;border:1px solid var(--db-border);border-radius:16px;
+  background:rgba(21,27,49,.45);text-align:center}
+html[data-theme="light"] .media-lyrics{background:rgba(255,255,255,.5)}
+.media-lyrics li{padding:5px 0;color:var(--db-text-muted);transition:all .3s}
+.media-lyrics li.next{opacity:.75}
+.media-lyrics li.active{color:var(--db-text);font-size:17px;font-weight:700}
+@media (max-width:900px){.media-main{flex-direction:column}.media-cover{width:110px;height:110px}}

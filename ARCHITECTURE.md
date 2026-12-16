@@ -79,3 +79,16 @@ tests/               core 单元测试（自写轻量断言框架，ctest 驱动
   暂停、电池降帧、多显示器同步/独立/仅主屏、设备等级选择，单测覆盖。
 - Windows 宿主把场景放到 WorkerW 图标层之下，WebView2 运行时探测优先，
   失败回退静态壁纸；2 秒轮询环境状态接 core 策略。未实机验证。
+
+## 音乐与媒体中心（第七批）
+
+- 数据源只有系统媒体会话（GlobalSystemMediaTransportControls，
+  Win10 1809+）：QQ音乐/网易云/浏览器向系统发布的会话被 Windows
+  宿主 `media_control` 读取，不接任何平台私有 API。
+- 规则全在 core 纯函数：`media_session`（多会话选择、倍速推进、
+  seek 钳制与能力门禁、音量步进、灵动岛/组件映射）、`lyrics`
+  （LRC 解析与当前行定位）、`audio_visualizer`（频谱柱平滑/峰值），
+  单测覆盖。
+- Windows 宿主工作线程持有 WinRT apartment 与会话事件，UI 线程只读
+  快照、下发传输命令；音量走 IAudioEndpointVolume；失败降级为
+  无会话。媒体热键转发当前会话。未实机验证。

@@ -219,10 +219,13 @@ void IslandWindow::UpsertActivity(const island::Activity& activity) {
 void IslandWindow::RemoveActivity(const std::string& id) {
     if (impl_ && impl_->controller.Remove(id)) impl_->Refresh();
 }
+void IslandWindow::ShowMusic(const media::Session& session) {
+    // Real path (batch 7): core maps the OS media session to an island
+    // activity; updating in place does not re-expand the pill.
+    UpsertActivity(media::ToIslandActivity(session, NowSeconds()));
+}
 void IslandWindow::ShowMusic(const std::string& title, const std::string& artist,
                              double progress, const std::string& actionTarget) {
-    // Placeholder source: real media-session data (WinRT
-    // GlobalSystemMediaTransportControls) feeds this same entry point.
     island::Activity a;
     a.id = "music:session"; a.kind = island::ActivityKind::Music;
     a.title = title; a.subtitle = artist; a.progress = progress;
@@ -266,6 +269,7 @@ namespace deskbrain::platform::windows {
 bool IslandWindow::Create(const ShellOptions&, Callbacks) { return false; }
 void IslandWindow::UpsertActivity(const island::Activity&) {}
 void IslandWindow::RemoveActivity(const std::string&) {}
+void IslandWindow::ShowMusic(const media::Session&) {}
 void IslandWindow::ShowMusic(const std::string&, const std::string&, double,
                              const std::string&) {}
 void IslandWindow::ShowTimer(const std::string&, double) {}

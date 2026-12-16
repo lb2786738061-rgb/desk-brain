@@ -42,8 +42,8 @@
   <section class="widget widget-music glass">
     <div class="widget-title">音乐</div>
     <div class="music-row">
-      <div class="music-cover"></div>
-      <div><strong>Lo-fi Beats</strong><br><span>DeskBrain Radio</span></div>
+      <div class="music-cover" id="musicCover"></div>
+      <div><strong id="musicTitle">Lo-fi Beats</strong><br><span id="musicArtist">DeskBrain Radio</span></div>
       <button class="icon-btn" id="playBtn" aria-label="播放/暂停">▶</button>
     </div>
     <div class="progress"><i id="progressBar"></i></div>
@@ -56,6 +56,7 @@
       <button data-tab="dynamic">动态壁纸</button>
       <button data-tab="widgets">组件画廊</button>
       <button data-tab="island">灵动岛</button>
+      <button data-tab="media">媒体中心</button>
       <button data-tab="organizer">桌面整理</button>
       <button data-tab="themes">主题</button>
       <button data-tab="store">商店</button>
@@ -89,6 +90,39 @@
         <p class="hint">活动按优先级抢占：通话 &gt; 通知 &gt; 计时器 &gt; 充电 &gt; 下载 &gt; 音乐。
           悬停顶部灵动岛展开，通知会自动收起回到音乐迷你态；多活动时右上角出现次活动徽标
           （core/dynamic_island 状态机）。</p>
+      </div>
+      <div class="tab-page" id="tab-media">
+        <div class="media-sources" id="mediaSources"></div>
+        <div class="media-main">
+          <div class="media-cover" id="mediaCover"><span>♪</span></div>
+          <div class="media-info">
+            <div class="media-title" id="mediaTitle">—</div>
+            <div class="media-artist" id="mediaArtist">—</div>
+            <div class="hint" id="mediaAlbum">—</div>
+            <canvas id="mediaSpectrum" width="420" height="72"></canvas>
+            <div class="media-progress">
+              <span id="mediaPos">0:00</span>
+              <input id="mediaSeek" type="range" min="0" max="1000" value="0"
+                     aria-label="播放进度">
+              <span id="mediaDur">0:00</span>
+            </div>
+            <div class="media-controls">
+              <button id="mediaPrev" aria-label="上一首">⏮</button>
+              <button id="mediaPlay" class="media-play" aria-label="播放/暂停">▶</button>
+              <button id="mediaNext" aria-label="下一首">⏭</button>
+              <span class="media-volume">
+                <button id="mediaMute" aria-label="静音">🔊</button>
+                <input id="mediaVolume" type="range" min="0" max="100" value="50"
+                       aria-label="系统音量">
+                <span id="mediaVolumeLabel">50%</span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <ol class="media-lyrics" id="mediaLyrics"></ol>
+        <p class="hint">演示数据：正式版读取系统媒体会话（GlobalSystemMediaTransportControls，
+          Win10 1809+），QQ音乐/网易云/浏览器播放时自动出现在这里，不接任何平台私有 API。
+          歌词为内置示例 LRC（core/lyrics 解析），频谱为演示电平（core/audio_visualizer 平滑/峰值）。</p>
       </div>
       <div class="tab-page" id="tab-organizer">
         <div class="org-toolbar">
