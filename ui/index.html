@@ -9,10 +9,18 @@
 <body>
 <div class="wallpaper" aria-hidden="true"></div>
 
-<header class="island" id="island" title="灵动岛">
-  <span class="island-dot"></span>
-  <span id="islandText">DeskBrain · 正在播放 Lo-fi Beats</span>
-  <span class="island-wave"><i></i><i></i><i></i><i></i></span>
+<header class="island" id="island" title="灵动岛（悬停展开）">
+  <span class="island-icon" id="islandIcon">♪</span>
+  <span class="island-main">
+    <span id="islandText">Lo-fi Beats</span>
+    <span class="island-sub" id="islandSub">DeskBrain Radio · 正在播放</span>
+  </span>
+  <span class="island-wave" id="islandWave"><i></i><i></i><i></i><i></i></span>
+  <svg class="island-ring" id="islandRing" viewBox="0 0 36 36" aria-hidden="true">
+    <circle class="ring-track" cx="18" cy="18" r="15"></circle>
+    <circle class="ring-arc" id="islandArc" cx="18" cy="18" r="15"></circle>
+  </svg>
+  <span class="island-badge" id="islandBadge" hidden></span>
 </header>
 
 <main class="desktop">
@@ -47,6 +55,8 @@
       <button data-tab="wallpapers">壁纸</button>
       <button data-tab="dynamic">动态壁纸</button>
       <button data-tab="widgets">组件画廊</button>
+      <button data-tab="island">灵动岛</button>
+      <button data-tab="organizer">桌面整理</button>
       <button data-tab="themes">主题</button>
       <button data-tab="settings">设置</button>
     </nav>
@@ -72,6 +82,24 @@
         <p class="hint">12 个内置组件插件（manifest + 单文件 HTML，零权限默认）。
           点「添加」放进上方布局网格，可拖拽移动、点 × 移除；权限徽标为插件声明，
           运行时由宿主逐条门禁（docs/PLUGIN_SDK.md）。</p>
+      </div>
+      <div class="tab-page" id="tab-island">
+        <div class="island-switch" id="islandSwitch"></div>
+        <p class="hint">活动按优先级抢占：通话 &gt; 通知 &gt; 计时器 &gt; 充电 &gt; 下载 &gt; 音乐。
+          悬停顶部灵动岛展开，通知会自动收起回到音乐迷你态；多活动时右上角出现次活动徽标
+          （core/dynamic_island 状态机）。</p>
+      </div>
+      <div class="tab-page" id="tab-organizer">
+        <div class="org-toolbar">
+          <button class="widget-add" id="orgPreview">一键整理预览</button>
+          <button class="widget-add" id="orgApply" disabled>确认执行</button>
+          <button class="widget-add" id="orgUndo" disabled>撤销整理</button>
+          <span class="hint">双击演示区隐藏/显示图标（不藏任务栏）</span>
+        </div>
+        <div class="org-stage" id="orgStage"></div>
+        <div class="org-plan" id="orgPlan"></div>
+        <p class="hint">先预览后执行：计划只生成不移动，确认后才移动且可撤销；
+          系统图标（回收站）永不整理，同名文件自动改名不覆盖（core/desktop_organizer）。</p>
       </div>
       <div class="tab-page" id="tab-themes">
         <div class="theme-grid" id="themeGrid"></div>

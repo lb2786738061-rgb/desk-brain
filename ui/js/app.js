@@ -242,3 +242,167 @@ $("#widgetStage").addEventListener("drop", (e) => {
   placed.clear(); order.forEach((id) => placed.add(id));
   renderWidgetStage();
 });
+
+// Dynamic island demo (batch 5): switchable activities mirroring core
+// island::Controller — priority preemption, transient auto-expire back to
+// ambient music (mini), secondary badge, progress ring, hover expand.
+const ISLAND_ACTIVITIES = {
+  music:        { icon: "♪", title: "Lo-fi Beats", sub: "DeskBrain Radio · 正在播放", progress: -1 },
+  timer:        { icon: "◷", title: "番茄钟 18:24", sub: "专注中 · 还剩 18 分 24 秒", progress: 0.26 },
+  download:     { icon: "↓", title: "DeskBrain-Setup.exe", sub: "下载中 · 12.4 MB/s", progress: 0.62 },
+  charging:     { icon: "⚡", title: "充电中 78%", sub: "约 24 分钟充满", progress: 0.78 },
+  notification: { icon: "✉", title: "微信 · brain", sub: "第五批做好了吗？", progress: -1, transient: 4000 },
+  call:         { icon: "☎", title: "来电 · brain", sub: "全屏时也会穿透显示", progress: -1 },
+};
+let islandTimer = null, islandProgressTimer = null;
+function setIsland(kind) {
+  const a = ISLAND_ACTIVITIES[kind];
+  const island = $("#island");
+  $("#islandIcon").textContent = a.icon;
+  $("#islandText").textContent = a.title;
+  $("#islandSub").textContent = a.sub;
+  island.classList.toggle("has-progress", a.progress >= 0);
+  island.classList.toggle("expanded", kind === "call" || kind === "notification");
+  // Secondary badge: music keeps playing behind higher-priority activities.
+  $("#islandBadge").hidden = kind === "music";
+  if (a.progress >= 0)
+    $("#islandArc").style.strokeDashoffset = String(94.2 * (1 - a.progress));
+  document.querySelectorAll("#islandSwitch button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.kind === kind));
+  clearTimeout(islandTimer); clearInterval(islandProgressTimer);
+  if (a.transient) // notification expires -> back to ambient music
+    islandTimer = setTimeout(() => setIsland("music"), a.transient);
+  if (kind === "download") { // progress ring advances, then lingers/expires
+    let p = a.progress;
+    islandProgressTimer = setInterval(() => {
+      p = Math.min(1, p + 0.04);
+      $("#islandArc").style.strokeDashoffset = String(94.2 * (1 - p));
+      if (p >= 1) {
+        clearInterval(islandProgressTimer);
+        $("#islandSub").textContent = "下载完成";
+        islandTimer = setTimeout(() => setIsland("music"), 3000);
+      }
+    }, 400);
+  }
+}
+$("#islandSwitch").innerHTML = Object.entries(ISLAND_ACTIVITIES).map(([kind, a]) =>
+  `<button data-kind="${kind}"${kind === "music" ? ' class="active"' : ""}>${a.icon} ${a.title.split(" ")[0]}</button>`).join("");
+$("#islandSwitch").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-kind]");
+  if (btn) setIsland(btn.dataset.kind);
+});
+$("#island").addEventListener("click", () => {
+  $("#islandSub").textContent = "已跳转到当前活动（演示）";
+});
+
+// Desktop organizer demo (batch 5): mock icons classify into fences,
+// drag between fences, collapse, one-click organize = preview -> confirm
+// -> undo. System icons never move; conflicts rename, never overwrite.
+const ORG_CATEGORIES = { documents: "文档", images: "图片", programs: "程序",
+                         shortcuts: "快捷方式", other: "其他" };
+const ORG_EXT = { docx: "documents", pdf: "documents", xlsx: "documents",
+  png: "images", jpg: "images", exe: "programs", lnk: "shortcuts" };
+let orgIcons = [
+  { name: "报告.docx", fence: null }, { name: "预算.xlsx", fence: null },
+  { name: "截图.png", fence: null }, { name: "壁纸.jpg", fence: null },
+  { name: "setup.exe", fence: null }, { name: "微信.lnk", fence: null },
+  { name: "备忘.xyz", fence: null },
+  { name: "报告.docx", fence: "documents" }, // pre-existing: conflict demo
+  { name: "回收站", fence: null, system: true },
+];
+const orgCollapsed = new Set();
+let orgPlan = null, orgUndoState = null;
+const orgClassify = (name) =>
+  ORG_EXT[name.split(".").pop().toLowerCase()] || "other";
+function orgTile(name, system) {
+  const glyph = system ? "♻" : { documents: "▤", images: "▣", programs: "⚙",
+    shortcuts: "↗", other: "▦" }[orgClassify(name)];
+  const color = { documents: "#2563eb", images: "#db2777", programs: "#475569",
+    shortcuts: "#059669", other: "#d97706" }[orgClassify(name)];
+  return `<span class="tile" style="background:${system ? "#64748b" : color}">${glyph}</span>`;
+}
+function renderOrganizer() {
+  const fenceHtml = Object.entries(ORG_CATEGORIES).map(([id, label]) => {
+    const members = orgIcons.map((icon, i) => ({ icon, i }))
+      .filter(({ icon }) => icon.fence === id);
+    const collapsed = orgCollapsed.has(id);
+    return `<div class="org-fence" data-fence="${id}">
+      <div class="org-fence-title" data-collapse="${id}"><span>${label} (${members.length})</span><span>${collapsed ? "▸" : "▾"}</span></div>
+      ${collapsed ? "" : `<div class="org-icons">${members.map(({ icon, i }) =>
+        `<div class="org-icon" draggable="true" data-i="${i}">${orgTile(icon.name)}<span>${icon.name}</span></div>`).join("")}</div>`}
+    </div>`;
+  }).join("");
+  const loose = orgIcons.map((icon, i) => ({ icon, i })).filter(({ icon }) => !icon.fence);
+  $("#orgStage").innerHTML = fenceHtml +
+    `<div class="org-loose" data-fence=""><div class="org-fence-title"><span>桌面散落 (${loose.length})</span></div>
+     <div class="org-icons">${loose.map(({ icon, i }) =>
+       `<div class="org-icon${icon.system ? " system" : ""}" draggable="${!icon.system}" data-i="${i}">${orgTile(icon.name, icon.system)}<span>${icon.name}</span></div>`).join("")}</div></div>`;
+}
+renderOrganizer();
+$("#orgStage").addEventListener("click", (e) => {
+  const title = e.target.closest("[data-collapse]");
+  if (!title) return;
+  const id = title.dataset.collapse;
+  orgCollapsed.has(id) ? orgCollapsed.delete(id) : orgCollapsed.add(id);
+  renderOrganizer();
+});
+$("#orgStage").addEventListener("dblclick", (e) => {
+  if (!e.target.closest(".org-icon"))
+    $("#orgStage").classList.toggle("icons-hidden"); // fences only, taskbar untouched
+});
+let orgDrag = null;
+$("#orgStage").addEventListener("dragstart", (e) => {
+  orgDrag = e.target.closest(".org-icon")?.dataset.i ?? null;
+});
+$("#orgStage").addEventListener("dragover", (e) => e.preventDefault());
+$("#orgStage").addEventListener("drop", (e) => {
+  e.preventDefault();
+  const zone = e.target.closest("[data-fence]");
+  if (orgDrag === null || !zone) return;
+  const icon = orgIcons[+orgDrag];
+  if (!icon.system) icon.fence = zone.dataset.fence || null;
+  orgDrag = null;
+  renderOrganizer();
+});
+$("#orgPreview").addEventListener("click", () => {
+  const taken = orgIcons.filter((i) => i.fence).map((i) => i.name.toLowerCase());
+  orgPlan = [];
+  orgIcons.forEach((icon, i) => {
+    if (icon.system || icon.fence) return; // skipped, like core PlanOrganize
+    const target = orgClassify(icon.name);
+    let name = icon.name, n = 2;
+    while (taken.includes(name.toLowerCase())) {
+      const dot = icon.name.lastIndexOf(".");
+      name = icon.name.slice(0, dot) + ` (${n++})` + icon.name.slice(dot);
+    }
+    taken.push(name.toLowerCase());
+    orgPlan.push({ i, target, name });
+  });
+  $("#orgPlan").innerHTML = orgPlan.length
+    ? "<strong>整理计划（预览，未移动任何文件）：</strong><ul>" + orgPlan.map((step) =>
+        `<li><code>桌面\\${orgIcons[step.i].name}</code> → <code>桌面\\${ORG_CATEGORIES[step.target]}\\${step.name}</code></li>`).join("") +
+      "</ul><span class=\"hint\">回收站为系统图标，已跳过。</span>"
+    : "<span class=\"hint\">桌面已整理完毕，无需移动。</span>";
+  $("#orgApply").disabled = !orgPlan.length;
+});
+$("#orgApply").addEventListener("click", () => {
+  if (!orgPlan) return;
+  orgUndoState = JSON.stringify(orgIcons); // undo record before moving
+  orgPlan.forEach((step) => {
+    orgIcons[step.i].name = step.name;
+    orgIcons[step.i].fence = step.target;
+  });
+  orgPlan = null;
+  $("#orgApply").disabled = true;
+  $("#orgUndo").disabled = false;
+  $("#orgPlan").innerHTML = "<span class=\"hint\">已执行整理，可点「撤销整理」还原。</span>";
+  renderOrganizer();
+});
+$("#orgUndo").addEventListener("click", () => {
+  if (!orgUndoState) return;
+  orgIcons = JSON.parse(orgUndoState);
+  orgUndoState = null;
+  $("#orgUndo").disabled = true;
+  $("#orgPlan").innerHTML = "<span class=\"hint\">已撤销，桌面恢复整理前状态。</span>";
+  renderOrganizer();
+});

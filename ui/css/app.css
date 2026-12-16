@@ -130,3 +130,44 @@ html[data-theme="light"] .wallpaper{background:
 .widget-name{font-weight:600}
 .widget-add{margin-top:8px;background:var(--db-accent);color:#fff;border:0;border-radius:999px;
   padding:6px 16px;cursor:pointer}
+
+/* Dynamic island (batch 5): mini/compact/expanded, hover to expand. */
+.island{min-width:230px;justify-content:center;transition:all .45s cubic-bezier(.2,1.4,.4,1)}
+.island:hover{min-width:360px;padding:16px 24px;border-radius:28px}
+.island-icon{font-size:16px;color:var(--db-accent-2)}
+.island-main{display:flex;flex-direction:column;line-height:1.25}
+.island-sub{font-size:11.5px;color:#9aa4c7;max-height:0;opacity:0;overflow:hidden;transition:all .35s}
+.island:hover .island-sub,.island.expanded .island-sub{max-height:18px;opacity:1}
+.island-ring{width:26px;height:26px;transform:rotate(-90deg);display:none}
+.island-ring circle{fill:none;stroke-width:3.5}
+.ring-track{stroke:rgba(255,255,255,.18)}
+.ring-arc{stroke:var(--db-accent-2);stroke-linecap:round;stroke-dasharray:94.2;stroke-dashoffset:94.2;transition:stroke-dashoffset .4s}
+.island.has-progress .island-ring{display:block}
+.island.has-progress .island-wave{display:none}
+.island-badge{position:absolute;top:5px;right:10px;width:9px;height:9px;border-radius:50%;
+  background:#f472b6;box-shadow:0 0 8px #f472b6}
+.island-switch{display:flex;flex-wrap:wrap;gap:10px}
+.island-switch button{border:1px solid var(--db-border);background:rgba(127,140,180,.14);
+  color:var(--db-text);border-radius:999px;padding:9px 18px;cursor:pointer;font-size:14px}
+.island-switch button.active{background:var(--db-accent);color:#fff}
+
+/* Desktop organizer demo (batch 5). */
+.org-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.org-toolbar button:disabled{opacity:.45;cursor:default}
+.org-stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.org-stage.icons-hidden .org-fence,.org-stage.icons-hidden .org-loose{opacity:.12}
+.org-fence,.org-loose{border:1px solid var(--db-border);border-radius:16px;padding:12px;
+  background:rgba(21,27,49,.45);min-height:120px;transition:opacity .3s}
+html[data-theme="light"] .org-fence,html[data-theme="light"] .org-loose{background:rgba(255,255,255,.5)}
+.org-fence-title{display:flex;justify-content:space-between;align-items:center;
+  font-weight:600;margin-bottom:10px;cursor:pointer}
+.org-icons{display:flex;flex-wrap:wrap;gap:8px}
+.org-icon{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;
+  padding:8px 2px;border-radius:12px;cursor:grab;font-size:11px;text-align:center}
+.org-icon:hover{background:rgba(127,140,180,.18)}
+.org-icon .tile{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  color:#fff;font-size:16px}
+.org-icon.system{cursor:default;opacity:.75}
+.org-plan{margin-top:12px;font-size:13px}
+.org-plan li{margin:4px 0;color:var(--db-text-muted)}
+.org-plan code{color:var(--db-text)}

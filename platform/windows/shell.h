@@ -1,7 +1,9 @@
 #pragma once
 // Windows shell surfaces. State/logic lives in core (unit-tested on Linux);
 // this layer owns HWNDs, painting and Win32 calls only.
+#include "deskbrain/desktop_organizer.h"
 #include "deskbrain/display_layout.h"
+#include "deskbrain/dynamic_island.h"
 #include "deskbrain/dynamic_wallpaper.h"
 #include "deskbrain/plugin_registry.h"
 #include "deskbrain/widget_layout.h"
@@ -136,12 +138,67 @@ private:
     struct Impl;
     Impl* impl_ = nullptr;
 };
-class DynamicIsland {
+// Dynamic Island (batch 5): top-center layered pill driven by core
+// island::Controller (priority queue, mini/compact/expanded states,
+// hover expand, auto-collapse, fullscreen hide with call breakthrough).
+// GDI+ capsule painting: waveform bars for music, progress ring for
+// timer/download/charging, icon+text otherwise; click jumps to the
+// primary activity's action target. Activity sources are callbacks the
+// app feeds (media session is a placeholder until WinRT plumbing lands).
+// NOT yet verified on a real Windows desktop.
+class IslandWindow {
 public:
-    bool Create();
+    struct Callbacks {
+        std::function<void(const std::string& actionTarget)> onClickJump;
+    };
+    bool Create(const ShellOptions& options, Callbacks callbacks);
+    void UpsertActivity(const island::Activity& activity);
+    void RemoveActivity(const std::string& id);
+    // Convenience sources: media-session placeholder, countdown timer,
+    // download progress (host reports bytes; core model stores 0..1).
+    void ShowMusic(const std::string& title, const std::string& artist,
+                   double progress, const std::string& actionTarget);
+    void ShowTimer(const std::string& label, double progress);
+    void ShowDownload(const std::string& fileName, double progress);
     void ShowMessage(const std::string& title, const std::string& body);
     void Destroy();
 private:
-    void* handle_ = nullptr;
+    struct Impl;
+    Impl* impl_ = nullptr;
+};
+
+// Desktop scan + Fences-style organizer windows (batch 5). Safety design:
+// ScanDesktop only reads; PlanOrganize (core) only plans; moves execute
+// solely from ExecutePlan after the user previewed and confirmed, system
+// icons are never moved, and every execution returns an undo record the
+// host persists. Double-clicking empty desktop toggles fence/icon
+// visibility only -- the taskbar is never hidden (batch 2 rule stands).
+// NOT yet verified on a real Windows desktop.
+std::vector<organizer::DesktopItem> ScanDesktop(); // user + public desktop
+// File names already inside a folder (for core conflict renaming).
+std::vector<std::string> ScanFolderNames(const std::string& folderPath);
+// Execute a user-confirmed plan; returns per-step success count and fills
+// undoOut (persist it before moving, restore with ExecuteUndo).
+int ExecutePlan(const organizer::OrganizePlan& plan,
+                organizer::UndoRecord* undoOut);
+int ExecuteUndo(const organizer::UndoRecord& undo);
+class FenceWindow {
+public:
+    struct Callbacks {
+        std::function<void(const std::string& fenceId,
+                           const std::string& itemPath)> onItemMovedIn;
+        std::function<void(const std::string& fenceId)> onToggleCollapsed;
+        std::function<void()> onToggleIcons; // double-click empty desktop
+    };
+    bool Create(const organizer::Fence& fence,
+                const std::vector<organizer::DesktopItem>& items,
+                Callbacks callbacks);
+    void Refresh(const organizer::Fence& fence,
+                 const std::vector<organizer::DesktopItem>& items);
+    void SetIconsVisible(bool visible); // fences only, never the taskbar
+    void Destroy();
+private:
+    struct Impl;
+    Impl* impl_ = nullptr;
 };
 } // namespace deskbrain::platform::windows

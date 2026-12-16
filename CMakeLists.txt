@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(DeskBrain VERSION 0.4.0 LANGUAGES CXX)
+project(DeskBrain VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,7 +16,9 @@ add_library(deskbrain-core
   core/src/display_layout.cpp
   core/src/dynamic_wallpaper.cpp
   core/src/plugin_registry.cpp
-  core/src/widget_data.cpp)
+  core/src/widget_data.cpp
+  core/src/dynamic_island.cpp
+  core/src/desktop_organizer.cpp)
 target_include_directories(deskbrain-core PUBLIC core/include)
 if(MSVC)
   target_compile_options(deskbrain-core PRIVATE /W4)
@@ -34,7 +36,9 @@ if(WIN32)
     platform/windows/app_services.cpp
     platform/windows/wallpaper_host.cpp
     platform/windows/widget_host.cpp
-    platform/windows/dynamic_island.cpp)
+    platform/windows/island_window.cpp
+    platform/windows/fence_window.cpp
+    platform/windows/desktop_scan.cpp)
   target_include_directories(deskbrain-platform-windows PUBLIC platform/windows)
   target_compile_definitions(deskbrain-platform-windows PRIVATE
     UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -47,7 +51,7 @@ if(WIN32)
 endif()
 
 enable_testing()
-foreach(suite dock_model launchpad theme resource_catalog widget_layout settings taskbar_policy display_layout dynamic_wallpaper plugin_registry widget_data)
+foreach(suite dock_model launchpad theme resource_catalog widget_layout settings taskbar_policy display_layout dynamic_wallpaper plugin_registry widget_data dynamic_island desktop_organizer)
   add_executable(deskbrain-${suite}-test tests/${suite}_test.cpp)
   target_link_libraries(deskbrain-${suite}-test PRIVATE deskbrain-core)
   add_test(NAME ${suite} COMMAND deskbrain-${suite}-test)
