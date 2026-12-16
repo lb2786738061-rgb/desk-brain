@@ -1,7 +1,7 @@
 ; DeskBrain installer (Inno Setup 6). Build the exe first with
 ; packaging/build-windows.ps1, then compile this script with ISCC.
 #define AppName "DeskBrain"
-#define AppVersion "0.3.0"
+#define AppVersion "0.8.0"
 #define AppExe "desk-brain.exe"
 
 [Setup]
@@ -25,9 +25,12 @@ Name: "autostart"; Description: "开机自启"; Flags: unchecked
 Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked
 
 [Files]
-Source: "..\build-artifacts\windows\Release\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+; Ninja is single-config: the exe lands in the build root, no Release subdir.
+Source: "..\build-artifacts\windows\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\resources\*"; DestDir: "{app}\resources"; Flags: recursesubdirs ignoreversion
 Source: "..\ui\*"; DestDir: "{app}\ui"; Flags: recursesubdirs ignoreversion
+Source: "..\widgets\*"; DestDir: "{app}\widgets"; Flags: recursesubdirs ignoreversion
+Source: "..\store\*"; DestDir: "{app}\store"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"

@@ -6,9 +6,12 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <shlobj.h>
+#include <objidl.h> // IStream etc. required before gdiplus.h
 #include <gdiplus.h>
+#include <commctrl.h> // EM_SETCUEBANNER
 #include <algorithm>
 #include <filesystem>
+#include <utility>
 namespace deskbrain::platform::windows {
 namespace {
 std::string Utf8(const std::wstring& wide) {

@@ -6,7 +6,9 @@
 #include <gdiplus.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <ctime>
+#include <utility>
 #include <string>
 namespace deskbrain::platform::windows {
 namespace {

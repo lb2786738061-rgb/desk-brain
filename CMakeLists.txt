@@ -27,7 +27,9 @@ add_library(deskbrain-core
   core/src/profiles.cpp)
 target_include_directories(deskbrain-core PUBLIC core/include)
 if(MSVC)
-  target_compile_options(deskbrain-core PRIVATE /W4)
+  # Sources are UTF-8 (Chinese UI strings) without BOM: without /utf-8
+  # MSVC reads them in the system codepage and mangles/errors (C4819).
+  target_compile_options(deskbrain-core PRIVATE /W4 /utf-8)
 else()
   target_compile_options(deskbrain-core PRIVATE -Wall -Wextra)
 endif()
@@ -50,11 +52,20 @@ if(WIN32)
     platform/windows/settings_window.cpp)
   target_include_directories(deskbrain-platform-windows PUBLIC platform/windows)
   target_compile_definitions(deskbrain-platform-windows PRIVATE
-    UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+    UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN
+    WINVER=0x0A00 _WIN32_WINNT=0x0A00) # Windows 10 APIs (DPI V2, GSMTC)
+  if(MSVC)
+    target_compile_options(deskbrain-platform-windows PRIVATE /W4 /utf-8)
+  endif()
   target_link_libraries(deskbrain-platform-windows PUBLIC deskbrain-core
     PRIVATE user32 gdi32 gdiplus shell32 dwmapi psapi ole32 advapi32 comctl32 wtsapi32 comdlg32 bcrypt runtimeobject windowsapp uuid)
   add_executable(desk-brain WIN32 apps/deskbrain/main.cpp)
-  target_compile_definitions(desk-brain PRIVATE UNICODE _UNICODE NOMINMAX)
+  target_compile_definitions(desk-brain PRIVATE
+    UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN
+    WINVER=0x0A00 _WIN32_WINNT=0x0A00)
+  if(MSVC)
+    target_compile_options(desk-brain PRIVATE /W4 /utf-8)
+  endif()
   target_link_libraries(desk-brain PRIVATE deskbrain-platform-windows
     user32 shell32 ole32 advapi32)
 endif()

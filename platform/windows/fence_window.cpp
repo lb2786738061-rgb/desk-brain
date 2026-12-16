@@ -6,6 +6,7 @@
 #include <gdiplus.h>
 #include <shellapi.h>
 #include <algorithm>
+#include <utility>
 #include <string>
 namespace deskbrain::platform::windows {
 namespace {

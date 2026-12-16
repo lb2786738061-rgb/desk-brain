@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <map>
 #include <string>
+#include <utility>
 namespace deskbrain::platform::windows {
 namespace {
 std::wstring Widen(const std::string& utf8) {
@@ -146,5 +147,16 @@ void WidgetHost::Destroy() {
     delete impl_;
     impl_ = nullptr;
 }
+} // namespace deskbrain::platform::windows
+#else
+namespace deskbrain::platform::windows {
+bool WidgetHost::Create(plugins::Registry*) { return false; }
+bool WidgetHost::AddInstance(const plugins::Instance&, const std::string&) { return false; }
+bool WidgetHost::RemoveInstance(const std::string&) { return false; }
+bool WidgetHost::ReloadInstance(const std::string&) { return false; }
+bool WidgetHost::HandleBridgeMessage(const std::string&, const std::string&,
+                                     const std::string&) { return false; }
+std::vector<WidgetHost::InstanceWindow> WidgetHost::Instances() const { return {}; }
+void WidgetHost::Destroy() {}
 } // namespace deskbrain::platform::windows
 #endif // _WIN32

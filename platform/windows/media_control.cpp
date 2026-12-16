@@ -10,10 +10,13 @@
 #include <winrt/Windows.Media.Control.h>
 #include <winrt/Windows.Storage.Streams.h>
 // System volume: default render endpoint (mmdeviceapi/endpointvolume).
+#include <objbase.h> // CoCreateInstance/IUnknown (LEAN_AND_MEAN)
 #include <mmdeviceapi.h>
 #include <endpointvolume.h>
 #include <algorithm>
 #include <atomic>
+#include <cmath>
+#include <cstdint>
 #include <chrono>
 #include <condition_variable>
 #include <ctime>
@@ -21,6 +24,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 namespace deskbrain::platform::windows {
 namespace {
@@ -446,7 +450,8 @@ std::vector<unsigned char> MediaControl::CoverBytes() {
         streams::DataReader reader(stream);
         reader.LoadAsync(static_cast<std::uint32_t>(size)).get();
         std::vector<unsigned char> bytes(static_cast<size_t>(size));
-        reader.ReadBytes(bytes);
+        reader.ReadBytes(winrt::array_view<unsigned char>(
+            bytes.data(), bytes.data() + bytes.size()));
         return bytes;
     } catch (...) {
         return {};

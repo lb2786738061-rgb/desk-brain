@@ -6,6 +6,7 @@
 #include <dwmapi.h>
 #include <psapi.h>
 #include <propkey.h>
+#include <propsys.h> // IPropertyStore
 #include <shlobj.h>
 #include <wrl/client.h>
 #include <algorithm>

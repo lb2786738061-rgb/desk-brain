@@ -3,6 +3,7 @@
 // Boundary: this layer only *reports* windows/apps; all grouping, dedupe and
 // Dock layout decisions live in deskbrain::dock (core, unit-tested on Linux).
 #include "deskbrain/dock_model.h"
+#include <cstdint>
 #include <string>
 #include <vector>
 namespace deskbrain::platform::windows {

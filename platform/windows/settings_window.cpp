@@ -7,6 +7,8 @@
 #include <commdlg.h>
 #include <shellapi.h>
 #include <algorithm>
+#include <cstdint>
+#include <optional>
 #include <cstdio>
 #include <cstring>
 #include <ctime>

@@ -6,6 +6,9 @@
 #include <commdlg.h>
 #include <shellapi.h>
 #include <algorithm>
+#include <cstdint>
+#include <cstdlib>
+#include <optional>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -510,5 +513,17 @@ std::vector<std::wstring> DroppedPackPaths(void* hDrop) {
     DragFinish(drop);
     return paths;
 }
+} // namespace deskbrain::platform::windows
+#else
+namespace deskbrain::platform::windows {
+PackImportReport PackImporter::Inspect(const std::wstring&) { return {}; }
+PackImportReport PackImporter::Install(const std::wstring&, bool) { return {}; }
+bool PackImporter::Uninstall(const std::string&) { return false; }
+std::vector<packs::InstalledPack> PackImporter::Installed() { return {}; }
+bool PackImporter::ExportCurrentTheme(const std::wstring&, const std::string&,
+                                      const std::string&, const std::string&) { return false; }
+std::wstring PickPackFile(void*) { return {}; }
+void EnablePackDrop(void*) {}
+std::vector<std::wstring> DroppedPackPaths(void*) { return {}; }
 } // namespace deskbrain::platform::windows
 #endif // _WIN32

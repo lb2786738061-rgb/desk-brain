@@ -5,6 +5,12 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $root 'build-artifacts\windows'
 
+foreach ($tool in 'cmake', 'ninja', 'cl') {
+    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
+        throw "$tool not found. Run from a Visual Studio 2022 x64 developer shell (MSVC on PATH) with CMake and Ninja installed."
+    }
+}
+
 Write-Host '== Configure (CMake + Ninja, Release) =='
 cmake -S $root -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release
 if ($LASTEXITCODE -ne 0) { throw 'cmake configure failed' }

@@ -5,9 +5,12 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <shellapi.h>
+#include <objidl.h> // IStream etc. required before gdiplus.h
 #include <gdiplus.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <utility>
 namespace deskbrain::platform::windows {
 namespace {
 std::wstring Wide(const std::string& utf8) {
