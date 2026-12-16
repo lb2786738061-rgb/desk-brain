@@ -22,9 +22,14 @@ core/                C++20 平台无关核心，Linux 可编译测试
   ├─ resource_catalog 资源清单解析/校验（id 唯一、相对路径、sha256 形状）
   ├─ widget_layout   组件网格布局、碰撞检测、找空位、移动校验
   └─ settings        版本化设置（当前 v3）与显式迁移、钳制
-platform/windows/    Win32 外壳骨架（仅 Windows 构建，#ifdef _WIN32 保护）
+platform/windows/    Win32 外壳（仅 Windows 构建，#ifdef _WIN32 保护）
   ├─ window_enumeration  窗口/运行应用枚举、UWP 解析、窗口激活
-  ├─ dock_window / taskbar / wallpaper_host / dynamic_island
+  ├─ dock_window         分层窗口 + GDI+ 玻璃绘制、放大镜、右键菜单
+  ├─ launchpad_window    搜索 + 应用网格 + 键盘导航
+  ├─ taskbar_guard       执行 core taskbar_policy：原生自动隐藏/找回/恢复
+  ├─ app_services        显示器/DPI 枚举、设置持久化、开机自启
+  └─ wallpaper_host / dynamic_island
+apps/deskbrain/      WinMain 宿主：单实例、托盘、热键、设置窗口
 resources/           离线资源包（壁纸/图标/主题/皮肤 + catalog.json）
 tools/               资源生成器（固定种子，可复现）
 tests/               core 单元测试（自写轻量断言框架，ctest 驱动）
@@ -62,6 +67,6 @@ tests/               core 单元测试（自写轻量断言框架，ctest 驱动
 
 ## 已知未完成
 
-- Windows 外壳为骨架：窗口已创建、枚举逻辑已写，但渲染层与真实桌面行为
-  （UWP 最小化、任务栏透明、多显示器、DPI）**未实机验证**。
-- 动态壁纸、组件宿主、打包更新在路线图后续批次。
+- Windows 外壳已做实但**未实机编译验证**：真实桌面行为（UWP 最小化、
+  任务栏边缘唤出、多显示器、DPI、GDI+ 绘制）待 Windows 清单逐项确认。
+- 任务栏透明、动态壁纸、组件宿主、自动更新在路线图后续批次。

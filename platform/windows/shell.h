@@ -1,31 +1,85 @@
 #pragma once
-// Windows shell surfaces. Skeleton stage: window creation, message loop and
-// rendering land here; all state/logic stays in core + ui. Each surface is
-// created hidden and shown by the app host once settings are loaded.
+// Windows shell surfaces. State/logic lives in core (unit-tested on Linux);
+// this layer owns HWNDs, painting and Win32 calls only.
+#include "deskbrain/display_layout.h"
+#include "deskbrain/settings.h"
+#include "deskbrain/taskbar_policy.h"
+#include <functional>
 #include <string>
+#include <vector>
 namespace deskbrain::platform::windows {
 struct ShellOptions {
     std::string dockEdge = "bottom"; // bottom|left|right
     int dockIconSize = 52;
-    bool taskbarAutoHide = false;
+    bool dockShowRunning = true;
+    bool dockMagnification = true;
+    bool taskbarAutoHide = false; // user opt-in only; Dock never forces it
     bool dynamicIsland = true;
+    std::vector<std::string> pinnedApps;
 };
+ShellOptions OptionsFromSettings(const settings::Settings& s);
+
+// All monitors with work areas and per-monitor DPI (virtual-screen coords).
+std::vector<display::Monitor> EnumerateMonitors();
+
+// Taskbar guard: enforces core taskbar_policy on the real taskbar.
+// - Only native ABS_AUTOHIDE is ever applied; the taskbar is never SW_HIDE-n.
+// - Before changing anything it records the user's original state to
+//   %APPDATA%/DeskBrain/taskbar-recovery.json; Restore() (and the next
+//   launch after a crash) puts the original state back.
+// - Rescue() is the one-key "找回任务栏": visible + auto-hide off, now.
+class TaskbarGuard {
+public:
+    bool Apply(const ShellOptions& options);
+    bool Rescue();
+    void Restore(); // exit path; safe to call repeatedly
+    bool WeChanged() const { return weChanged_; }
+private:
+    taskbar::OriginalState original_{};
+    bool weChanged_ = false;
+    bool applied_ = false;
+};
+
+struct DockCallbacks {
+    std::function<void()> onLaunchpad;
+    std::function<void()> onRescueTaskbar;
+    std::function<void(const std::string&)> onPinToggle;
+};
+// Real Dock: layered topmost window, GDI+ glass painting (chosen over
+// Direct2D/WebView2 for zero extra runtime dependencies), running dots,
+// separator, hover magnification, click activate/minimize, context menu.
 class DockWindow {
 public:
-    bool Create(const ShellOptions& options);
-    void Refresh();  // re-enumerate running apps, rebuild via core dock model
+    bool Create(const ShellOptions& options, DockCallbacks callbacks);
+    void Refresh(); // re-enumerate running apps, rebuild via core, repaint
+    void SetOptions(const ShellOptions& options);
     void Destroy();
+    void* Handle() const { return handle_; }
 private:
+    struct Impl;
+    Impl* impl_ = nullptr;
     void* handle_ = nullptr; // HWND
 };
-class Taskbar {
+// Launchpad: search box + app grid, keyboard navigation, core ranking.
+class LaunchpadWindow {
 public:
-    bool Apply(const ShellOptions& options); // transparency / auto-hide
-    void Restore();                          // always restore on exit
+    bool Create(const ShellOptions& options);
+    void Toggle();
+    void Destroy();
+private:
+    struct Impl;
+    Impl* impl_ = nullptr;
 };
+// Settings persistence at %APPDATA%/DeskBrain/settings.json (core schema).
+std::wstring AppDataDir();
+settings::Settings LoadSettings();
+bool SaveSettings(const settings::Settings& settings);
+// HKCU Run-key autostart switch.
+bool AutostartEnabled();
+bool SetAutostart(bool enabled);
+
 class WallpaperHost {
 public:
-    // Static image/SVG wallpaper on Win10 22H2 + Win11 (no 25H2-only APIs).
     bool SetWallpaper(const std::string& imagePath);
 };
 class DynamicIsland {
@@ -34,6 +88,6 @@ public:
     void ShowMessage(const std::string& title, const std::string& body);
     void Destroy();
 private:
-    void* handle_ = nullptr; // HWND
+    void* handle_ = nullptr;
 };
 } // namespace deskbrain::platform::windows

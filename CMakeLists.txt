@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(DeskBrain VERSION 0.1.0 LANGUAGES CXX)
+project(DeskBrain VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,7 +11,9 @@ add_library(deskbrain-core
   core/src/theme.cpp
   core/src/resource_catalog.cpp
   core/src/widget_layout.cpp
-  core/src/settings.cpp)
+  core/src/settings.cpp
+  core/src/taskbar_policy.cpp
+  core/src/display_layout.cpp)
 target_include_directories(deskbrain-core PUBLIC core/include)
 if(MSVC)
   target_compile_options(deskbrain-core PRIVATE /W4)
@@ -19,21 +21,29 @@ else()
   target_compile_options(deskbrain-core PRIVATE -Wall -Wextra)
 endif()
 
-# Windows shell skeleton: only built on Windows, never on Linux CI.
+# Windows shell: only built on Windows, never on Linux CI.
 if(WIN32)
   add_library(deskbrain-platform-windows
     platform/windows/window_enumeration.cpp
     platform/windows/dock_window.cpp
-    platform/windows/taskbar.cpp
+    platform/windows/launchpad_window.cpp
+    platform/windows/taskbar_guard.cpp
+    platform/windows/app_services.cpp
     platform/windows/wallpaper_host.cpp
     platform/windows/dynamic_island.cpp)
   target_include_directories(deskbrain-platform-windows PUBLIC platform/windows)
+  target_compile_definitions(deskbrain-platform-windows PRIVATE
+    UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
   target_link_libraries(deskbrain-platform-windows PUBLIC deskbrain-core
-    PRIVATE user32 shell32 dwmapi psapi ole32)
+    PRIVATE user32 gdi32 gdiplus shell32 dwmapi psapi ole32 advapi32 comctl32)
+  add_executable(desk-brain WIN32 apps/deskbrain/main.cpp)
+  target_compile_definitions(desk-brain PRIVATE UNICODE _UNICODE NOMINMAX)
+  target_link_libraries(desk-brain PRIVATE deskbrain-platform-windows
+    user32 shell32 ole32 advapi32)
 endif()
 
 enable_testing()
-foreach(suite dock_model launchpad theme resource_catalog widget_layout settings)
+foreach(suite dock_model launchpad theme resource_catalog widget_layout settings taskbar_policy display_layout)
   add_executable(deskbrain-${suite}-test tests/${suite}_test.cpp)
   target_link_libraries(deskbrain-${suite}-test PRIVATE deskbrain-core)
   add_test(NAME ${suite} COMMAND deskbrain-${suite}-test)

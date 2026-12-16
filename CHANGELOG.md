@@ -1,5 +1,18 @@
 # 变更记录
 
+## 0.2.0 — 第二批 Windows 外壳做实（未发布，未实机验证）
+
+- 任务栏永不藏没：core `taskbar_policy` 策略 + 单测（默认不隐藏、Dock
+  不强制隐藏、只用原生 ABS_AUTOHIDE、拒绝 fully-hidden、找回任务栏、
+  退出/崩溃恢复原状态）；Windows `TaskbarGuard` 落地并写恢复文件。
+- 真实 Dock 窗口（分层窗口 + GDI+ 玻璃绘制、运行点/分隔/放大镜、
+  点击激活/最小化、右键菜单）、启动台窗口（搜索+网格+键盘导航）、
+  应用宿主（单实例/DPI/托盘/热键/开机自启/设置窗口）。
+- 设置持久化 %APPDATA%/DeskBrain/settings.json；多显示器/DPI 布局
+  纯函数进 core（display_layout）并单测。
+- CMake Windows 构建 desk-brain.exe；Inno Setup 安装器脚本与
+  build-windows.ps1 一键构建打包。
+
 ## 0.1.0 — 第一批基础（未发布）
 
 - C++20 平台无关 core：Dock 模型、启动台搜索、主题引擎、资源目录、
