@@ -1,0 +1,16 @@
+{
+  "id": "org.example.counter",
+  "name": "自定义计数器",
+  "version": "1.0.0",
+  "author": "Example Dev",
+  "entry": "index.html",
+  "minDeskBrain": "0.4.0",
+  "description": "第三方示例：storage 权限计数器，数据按实例隔离。",
+  "sizes": [
+    "small",
+    "medium"
+  ],
+  "permissions": [
+    "storage"
+  ]
+}

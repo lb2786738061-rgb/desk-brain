@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日历</title><style>
+:root{--db-accent:#7c5cff;--db-accent-2:#2dd4bf;--db-surface-glass:rgba(21,27,49,.55);
+--db-text:#f4f6ff;--db-text-muted:#9aa4c7;--db-border:rgba(255,255,255,.14);--db-radius:18px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:var(--db-text);
+background:var(--db-surface-glass);border:1px solid var(--db-border);border-radius:var(--db-radius);
+padding:16px;overflow:hidden;backdrop-filter:blur(24px) saturate(1.5)}
+.title{font-size:12px;color:var(--db-text-muted);letter-spacing:.08em;margin-bottom:8px}
+.big{font-size:42px;font-weight:700;line-height:1.05}.muted{color:var(--db-text-muted);font-size:13px}
+button{background:var(--db-accent);color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+input[type=text]{width:100%;background:transparent;border:1px solid var(--db-border);border-radius:10px;
+color:var(--db-text);padding:7px 10px;outline:none}
+.bar{height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--db-accent),var(--db-accent-2))}
+ul{margin:0;padding:0;list-style:none}li{padding:4px 0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.grid b{color:var(--db-accent-2)}.grid .today{background:var(--db-accent);border-radius:50%;color:#fff}
+textarea{width:100%;height:70%;background:transparent;border:0;resize:none;color:var(--db-text);outline:none;font:inherit}
+</style></head><body><div class="title" id="m">日历</div><div class="grid" id="g"></div><div class="muted">农历：宿主注入转换器后显示（离线核心不编造）</div><script>
+// Host bridge (docs/PLUGIN_SDK.md). Outside DeskBrain (browser preview)
+// every call resolves with offline sample data; permissions are enforced
+// by the host on each message, never trusted from the widget side.
+window.deskBrain = window.deskBrain || {
+  theme:{get:async()=>({dark:true,accent:'#7c5cff'})},
+  settings:{get:async()=>({})},
+  storage:{get:async(k)=>localStorage.getItem('dbw:'+k),
+           set:async(k,v)=>localStorage.setItem('dbw:'+k,v)},
+  system:{now:async()=>Date.now(),info:async()=>({cpu:23,memory:58,network:'12 MB/s'})},
+  media:{state:async()=>({title:'Lo-fi Beats',artist:'DeskBrain Radio',playing:true,position:42,duration:180}),
+         control:async()=>{}},
+  network:{fetch:async()=>{throw new Error('offline preview')}},
+  on:(event,fn)=>{ if(event==='theme') fn({dark:true}); }
+};
+
+const n=new Date(),y=n.getFullYear(),mo=n.getMonth();m.textContent=y+' 年 '+(mo+1)+' 月';let h='日一二三四五六'.split('').map(c=>'<b>'+c+'</b>').join('');const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();h+='<span></span>'.repeat(first);for(let i=1;i<=days;i++)h+='<span class="'+(i===n.getDate()?'today':'')+'">'+i+'</span>';g.innerHTML=h;</script></body></html>

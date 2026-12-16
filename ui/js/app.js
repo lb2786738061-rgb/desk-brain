@@ -189,3 +189,56 @@ $("#dynGrid").addEventListener("click", (e) => {
   $("#dynFrame").src = `../resources/dynamic-wallpapers/${id}.html?fps=${fps}`;
   $("#islandText").textContent = "DeskBrain · 动态壁纸 " + name;
 });
+
+// Widget gallery (batch 4): 12 built-in plugin packages, live iframe
+// previews, permission badges, add/remove onto a layout grid with drag.
+// Mirrors core plugin_registry (permissions) + widget_layout (placement).
+const WIDGETS = [
+  ["clock", "时钟", []], ["calendar", "日历", []],
+  ["weather", "天气", ["network", "storage"]], ["todo", "待办", ["storage"]],
+  ["countdown", "倒计时", ["storage"]], ["music", "音乐", ["media-control"]],
+  ["system-monitor", "系统监控", ["system-info"]], ["notes", "便签", ["storage"]],
+  ["photos", "相册", []], ["quick-launch", "快捷启动", []],
+  ["pomodoro", "番茄钟", []], ["hot-list", "热搜", ["network"]],
+];
+const placed = new Set();
+function renderWidgetGallery() {
+  $("#widgetGrid").innerHTML = WIDGETS.map(([id, name, perms]) =>
+    `<div class="widget-card"><div class="widget-name">${name}</div>` +
+    `<iframe title="${name} 预览" src="../widgets/${id}/index.html"></iframe>` +
+    `<div>${perms.length ? perms.map((p) => `<span class="dyn-badge">${p}</span>`).join("")
+                          : '<span class="dyn-badge tier-low">零权限</span>'}</div>` +
+    `<button class="widget-add" data-id="${id}">${placed.has(id) ? "移除" : "添加"}</button></div>`
+  ).join("");
+}
+function renderWidgetStage() {
+  $("#widgetStage").innerHTML = [...placed].map((id) => {
+    const name = WIDGETS.find((w) => w[0] === id)[1];
+    return `<div class="stage-item" draggable="true" data-id="${id}">${name}` +
+      `<button class="stage-x" data-id="${id}" aria-label="移除">×</button></div>`;
+  }).join("") || '<span class="hint">布局网格为空，从下方添加组件</span>';
+}
+renderWidgetGallery(); renderWidgetStage();
+$("#widgetGrid").addEventListener("click", (e) => {
+  const btn = e.target.closest(".widget-add"); if (!btn) return;
+  placed.has(btn.dataset.id) ? placed.delete(btn.dataset.id) : placed.add(btn.dataset.id);
+  renderWidgetGallery(); renderWidgetStage();
+});
+$("#widgetStage").addEventListener("click", (e) => {
+  const x = e.target.closest(".stage-x"); if (!x) return;
+  placed.delete(x.dataset.id); renderWidgetGallery(); renderWidgetStage();
+});
+let dragId = null;
+$("#widgetStage").addEventListener("dragstart", (e) => {
+  dragId = e.target.closest(".stage-item")?.dataset.id || null;
+});
+$("#widgetStage").addEventListener("dragover", (e) => e.preventDefault());
+$("#widgetStage").addEventListener("drop", (e) => {
+  e.preventDefault();
+  const target = e.target.closest(".stage-item");
+  if (!dragId || !target || target.dataset.id === dragId) return;
+  const order = [...placed].filter((id) => id !== dragId);
+  order.splice(order.indexOf(target.dataset.id), 0, dragId);
+  placed.clear(); order.forEach((id) => placed.add(id));
+  renderWidgetStage();
+});

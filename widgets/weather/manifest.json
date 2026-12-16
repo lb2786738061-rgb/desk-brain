@@ -1,0 +1,16 @@
+{
+  "id": "com.deskbrain.weather",
+  "name": "天气",
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "entry": "index.html",
+  "minDeskBrain": "0.4.0",
+  "description": "天气与缓存过期提示，联网需 network 权限。",
+  "sizes": [
+    "medium"
+  ],
+  "permissions": [
+    "network",
+    "storage"
+  ]
+}

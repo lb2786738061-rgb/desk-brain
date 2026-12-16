@@ -118,3 +118,15 @@ html[data-theme="light"] .wallpaper{background:
 .dyn-badge.tier-low{background:rgba(52,211,153,.35)}
 .dyn-badge.tier-medium{background:rgba(251,191,36,.35)}
 .dyn-badge.tier-high{background:rgba(248,113,113,.4)}
+
+.widget-stage{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:12px;margin-bottom:12px;
+  border:1px dashed var(--db-border);border-radius:16px;align-items:center}
+.stage-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;cursor:grab;
+  background:var(--db-surface-glass);border:1px solid var(--db-border)}
+.stage-x{border:0;background:transparent;color:var(--db-text-muted);cursor:pointer;font-size:15px}
+.widget-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.widget-card{padding:12px;border-radius:16px;border:1px solid var(--db-border)}
+.widget-card iframe{display:block;width:100%;height:150px;border:0;border-radius:12px;margin:8px 0;background:#151b31}
+.widget-name{font-weight:600}
+.widget-add{margin-top:8px;background:var(--db-accent);color:#fff;border:0;border-radius:999px;
+  padding:6px 16px;cursor:pointer}

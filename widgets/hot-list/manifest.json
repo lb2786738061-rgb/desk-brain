@@ -1,0 +1,16 @@
+{
+  "id": "com.deskbrain.hot-list",
+  "name": "热搜",
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "entry": "index.html",
+  "minDeskBrain": "0.4.0",
+  "description": "热搜榜单，离线示例并标注，真实数据需 network 权限。",
+  "sizes": [
+    "medium",
+    "large"
+  ],
+  "permissions": [
+    "network"
+  ]
+}

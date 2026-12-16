@@ -3,6 +3,8 @@
 // this layer owns HWNDs, painting and Win32 calls only.
 #include "deskbrain/display_layout.h"
 #include "deskbrain/dynamic_wallpaper.h"
+#include "deskbrain/plugin_registry.h"
+#include "deskbrain/widget_layout.h"
 #include "deskbrain/settings.h"
 #include "deskbrain/taskbar_policy.h"
 #include <functional>
@@ -102,6 +104,37 @@ private:
     struct Impl;
     Impl* impl_ = nullptr;
     Mode mode_ = Mode::None;
+};
+// Widget plugin host (batch 4, docs/PLUGIN_SDK.md): one layered window per
+// component instance, WebView2 when its loader is present and a GDI
+// placeholder card otherwise. Every bridge message is gated through core
+// plugins::Registry::CanCallBridge (declared permission + enabled), drag
+// moves snap through core widgets layout, and a crashed component reloads
+// alone without touching the desktop, Dock or other widgets.
+// NOT yet verified on a real Windows desktop.
+class WidgetHost {
+public:
+    struct InstanceWindow {
+        std::string instanceId;
+        std::string pluginId;
+        widgets::Placement placement;
+        bool webView2 = false; // false = GDI placeholder fallback
+    };
+    bool Create(plugins::Registry* registry);
+    bool AddInstance(const plugins::Instance& instance,
+                     const std::string& entryHtmlPath);
+    bool RemoveInstance(const std::string& instanceId);
+    bool ReloadInstance(const std::string& instanceId); // crash isolation
+    // Bridge gate + dispatch. Returns false when the registry denies the
+    // method for this plugin; the page gets a rejected promise.
+    bool HandleBridgeMessage(const std::string& instanceId,
+                             const std::string& method,
+                             const std::string& payloadJson);
+    std::vector<InstanceWindow> Instances() const;
+    void Destroy();
+private:
+    struct Impl;
+    Impl* impl_ = nullptr;
 };
 class DynamicIsland {
 public:

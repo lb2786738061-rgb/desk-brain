@@ -1,0 +1,16 @@
+{
+  "id": "com.deskbrain.system-monitor",
+  "name": "系统监控",
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "entry": "index.html",
+  "minDeskBrain": "0.4.0",
+  "description": "CPU/内存/网络采样，宿主平滑后下发，需 system-info 权限。",
+  "sizes": [
+    "medium",
+    "large"
+  ],
+  "permissions": [
+    "system-info"
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "generatedBy": "tools/gen widgets (batch 4)",
+  "widgets": [
+    {
+      "id": "com.deskbrain.clock",
+      "name": "时钟",
+      "path": "widgets/clock/index.html",
+      "manifest": "widgets/clock/manifest.json",
+      "sizes": [
+        "medium",
+        "small"
+      ],
+      "permissions": [],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.calendar",
+      "name": "日历",
+      "path": "widgets/calendar/index.html",
+      "manifest": "widgets/calendar/manifest.json",
+      "sizes": [
+        "medium",
+        "large"
+      ],
+      "permissions": [],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.weather",
+      "name": "天气",
+      "path": "widgets/weather/index.html",
+      "manifest": "widgets/weather/manifest.json",
+      "sizes": [
+        "medium"
+      ],
+      "permissions": [
+        "network",
+        "storage"
+      ],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.todo",
+      "name": "待办",
+      "path": "widgets/todo/index.html",
+      "manifest": "widgets/todo/manifest.json",
+      "sizes": [
+        "medium",
+        "large"
+      ],
+      "permissions": [
+        "storage"
+      ],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.countdown",
+      "name": "倒计时",
+      "path": "widgets/countdown/index.html",
+      "manifest": "widgets/countdown/manifest.json",
+      "sizes": [
+        "medium"
+      ],
+      "permissions": [
+        "storage"
+      ],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.music",
+      "name": "音乐",
+      "path": "widgets/music/index.html",
+      "manifest": "widgets/music/manifest.json",
+      "sizes": [
+        "medium",
+        "wide"
+      ],
+      "permissions": [
+        "media-control"
+      ],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.system-monitor",
+      "name": "系统监控",
+      "path": "widgets/system-monitor/index.html",
+      "manifest": "widgets/system-monitor/manifest.json",
+      "sizes": [
+        "medium",
+        "large"
+      ],
+      "permissions": [
+        "system-info"
+      ],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.notes",
+      "name": "便签",
+      "path": "widgets/notes/index.html",
+      "manifest": "widgets/notes/manifest.json",
+      "sizes": [
+        "medium",
+        "large"
+      ],
+      "permissions": [
+        "storage"
+      ],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.photos",
+      "name": "相册",
+      "path": "widgets/photos/index.html",
+      "manifest": "widgets/photos/manifest.json",
+      "sizes": [
+        "large",
+        "medium"
+      ],
+      "permissions": [],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.quick-launch",
+      "name": "快捷启动",
+      "path": "widgets/quick-launch/index.html",
+      "manifest": "widgets/quick-launch/manifest.json",
+      "sizes": [
+        "medium",
+        "wide"
+      ],
+      "permissions": [],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.pomodoro",
+      "name": "番茄钟",
+      "path": "widgets/pomodoro/index.html",
+      "manifest": "widgets/pomodoro/manifest.json",
+      "sizes": [
+        "small",
+        "medium"
+      ],
+      "permissions": [],
+      "source": "builtin"
+    },
+    {
+      "id": "com.deskbrain.hot-list",
+      "name": "热搜",
+      "path": "widgets/hot-list/index.html",
+      "manifest": "widgets/hot-list/manifest.json",
+      "sizes": [
+        "medium",
+        "large"
+      ],
+      "permissions": [
+        "network"
+      ],
+      "source": "builtin"
+    },
+    {
+      "id": "org.example.minimal-clock",
+      "name": "极简时钟",
+      "path": "examples/plugins/minimal-clock/index.html",
+      "manifest": "examples/plugins/minimal-clock/manifest.json",
+      "sizes": [
+        "small"
+      ],
+      "permissions": [],
+      "source": "example"
+    },
+    {
+      "id": "org.example.counter",
+      "name": "自定义计数器",
+      "path": "examples/plugins/counter/index.html",
+      "manifest": "examples/plugins/counter/manifest.json",
+      "sizes": [
+        "small",
+        "medium"
+      ],
+      "permissions": [
+        "storage"
+      ],
+      "source": "example"
+    }
+  ]
+}

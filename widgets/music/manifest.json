@@ -1,0 +1,16 @@
+{
+  "id": "com.deskbrain.music",
+  "name": "音乐",
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "entry": "index.html",
+  "minDeskBrain": "0.4.0",
+  "description": "系统媒体会话状态与控制，需 media-control 权限。",
+  "sizes": [
+    "medium",
+    "wide"
+  ],
+  "permissions": [
+    "media-control"
+  ]
+}

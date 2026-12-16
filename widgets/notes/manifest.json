@@ -1,0 +1,16 @@
+{
+  "id": "com.deskbrain.notes",
+  "name": "便签",
+  "version": "1.0.0",
+  "author": "DeskBrain",
+  "entry": "index.html",
+  "minDeskBrain": "0.4.0",
+  "description": "随手便签，实例隔离存储。",
+  "sizes": [
+    "medium",
+    "large"
+  ],
+  "permissions": [
+    "storage"
+  ]
+}

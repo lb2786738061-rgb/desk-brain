@@ -46,6 +46,7 @@
       <button data-tab="launchpad" class="active">启动台</button>
       <button data-tab="wallpapers">壁纸</button>
       <button data-tab="dynamic">动态壁纸</button>
+      <button data-tab="widgets">组件画廊</button>
       <button data-tab="themes">主题</button>
       <button data-tab="settings">设置</button>
     </nav>
@@ -64,6 +65,13 @@
         <div class="dyn-grid" id="dynGrid"></div>
         <p class="hint">12 个动态场景（HTML+Canvas，离线自包含）。正式版宿主到桌面图标层之下，
           全屏应用/锁屏自动暂停，电池供电自动降帧（core/dynamic_wallpaper 策略）。</p>
+      </div>
+      <div class="tab-page" id="tab-widgets">
+        <div class="widget-stage" id="widgetStage" aria-label="桌面布局演示"></div>
+        <div class="widget-grid" id="widgetGrid"></div>
+        <p class="hint">12 个内置组件插件（manifest + 单文件 HTML，零权限默认）。
+          点「添加」放进上方布局网格，可拖拽移动、点 × 移除；权限徽标为插件声明，
+          运行时由宿主逐条门禁（docs/PLUGIN_SDK.md）。</p>
       </div>
       <div class="tab-page" id="tab-themes">
         <div class="theme-grid" id="themeGrid"></div>
