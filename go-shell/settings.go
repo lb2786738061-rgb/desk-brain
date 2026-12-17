@@ -18,9 +18,16 @@ type Settings struct {
 	DockEnabled bool `json:"dockEnabled"`
 	// Pointer so an old settings file without the field gets the new
 	// default (auto-hide ON) instead of bool's zero value.
-	DockAutoHide *bool    `json:"dockAutoHide,omitempty"`
-	TaskbarMode  string   `json:"taskbarMode"` // see ParseTaskbarMode; never "fully-hidden"
-	PinnedApps   []string `json:"pinnedApps"`
+	DockAutoHide *bool `json:"dockAutoHide,omitempty"`
+	// DockOnly （只留 Dock，隐藏任务栏）: pointer so old settings files
+	// without the field get the new default ON (brain: 只留一排就够了).
+	// Turning it off persists false and both rows show again.
+	DockOnly *bool `json:"dockOnly,omitempty"`
+	// TaskbarMode is kept as a human-readable mirror of DockOnly for
+	// old tooling; DockOnly is authoritative. Old "auto-hide" values
+	// migrate to dock-only.
+	TaskbarMode string   `json:"taskbarMode"`
+	PinnedApps  []string `json:"pinnedApps"`
 	// Desktop organizer. Both default false: first run never hides icons
 	// unasked; the tray menu / Ctrl+Alt+H toggles them.
 	OrganizerEnabled   bool                `json:"organizerEnabled"`
@@ -47,27 +54,37 @@ func (s Settings) DockAutoHideEnabled() bool {
 	return s.DockAutoHide == nil || *s.DockAutoHide
 }
 
+// DockOnlyEnabled reports whether only the Dock row is shown (the
+// Windows taskbar is hidden). Default ON, including for settings
+// files written before this option existed.
+func (s Settings) DockOnlyEnabled() bool {
+	return s.DockOnly == nil || *s.DockOnly
+}
+
 func DefaultSettings() Settings {
 	return Settings{
 		Autostart:      false,
 		DockEnabled:    true,
 		DockAutoHide:   boolPtr(true),
-		TaskbarMode:    TaskbarAlwaysVisible.String(),
+		DockOnly:       boolPtr(true),
+		TaskbarMode:    TaskbarDockOnly.String(),
 		PinnedApps:     []string{},
 		FencePositions: map[string]FencePos{},
 		FenceCollapsed: map[string]bool{},
 	}
 }
 
-// Normalized returns a copy with invalid values repaired to safe defaults.
-// In particular an unparsable taskbar mode (e.g. legacy "fully-hidden")
-// falls back to always-visible.
+// Normalized returns a copy with invalid values repaired and the
+// legacy taskbarMode mirror kept in sync with DockOnly. A settings
+// file from before DockOnly existed (whatever its taskbarMode was,
+// including the old default "always-visible" and the old "auto-hide"
+// option) migrates to Dock-only ON, per brain's 只留一排； only an
+// explicit dockOnly:false keeps both rows.
 func (s Settings) Normalized() Settings {
-	mode, ok := ParseTaskbarMode(s.TaskbarMode)
-	if !ok {
-		mode = TaskbarAlwaysVisible
+	if s.DockOnly == nil {
+		s.DockOnly = boolPtr(true)
 	}
-	s.TaskbarMode = mode.String()
+	s.TaskbarMode = s.Mode().String()
 	if s.DockAutoHide == nil {
 		s.DockAutoHide = boolPtr(true)
 	}
@@ -87,8 +104,57 @@ func (s Settings) Normalized() Settings {
 }
 
 func (s Settings) Mode() TaskbarMode {
-	mode, _ := ParseTaskbarMode(s.TaskbarMode)
-	return mode
+	if s.DockOnlyEnabled() {
+		return TaskbarDockOnly
+	}
+	return TaskbarAlwaysVisible
+}
+
+// ---- Crash recovery for the hidden taskbar ----
+//
+// Before hiding the taskbar / shrinking the work area, DeskBrain
+// writes this record next to settings.json. Normal exit, rescue and
+// toggling Dock-only off all restore and clear it. If the process
+// crashes (or is killed) while the taskbar is hidden, the next start
+// finds the record, restores taskbar + work area first, and only then
+// re-applies the current settings.
+type TaskbarRecovery struct {
+	Active     bool         `json:"active"`
+	OrigAppBar uintptr      `json:"origAppBar"`
+	WorkArea   WorkAreaRect `json:"workArea"`
+}
+
+func SaveTaskbarRecovery(path string, r TaskbarRecovery) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, append(data, '\n'), 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+// LoadTaskbarRecovery returns the record and whether an active one
+// exists. Missing/corrupt/inactive all mean "nothing to restore".
+func LoadTaskbarRecovery(path string) (TaskbarRecovery, bool) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return TaskbarRecovery{}, false
+	}
+	var r TaskbarRecovery
+	if err := json.Unmarshal(data, &r); err != nil || !r.Active {
+		return TaskbarRecovery{}, false
+	}
+	return r, true
+}
+
+func ClearTaskbarRecovery(path string) {
+	_ = os.Remove(path)
 }
 
 // LoadSettings reads settings from path; a missing or corrupt file yields

@@ -33,7 +33,7 @@ const (
 	actOrganizer
 	actHideIcons
 	actDockAutoHide
-	actTaskbarAutoHide
+	actDockOnly
 	actAutostart
 	actNextWallpaper
 	actRestoreWallpaper
@@ -120,8 +120,8 @@ func (a *app) settingsLayout(cw int32) (items []settingsItem, groupY map[string]
 
 	group("Dock 与任务栏")
 	toggleRow(actDockAutoHide, "Dock 自动隐藏（移到底部唤出）", a.settings.DockAutoHideEnabled())
-	toggleRow(actTaskbarAutoHide, "任务栏自动隐藏（边缘唤出）",
-		a.settings.Mode() == TaskbarAutoHideNative)
+	toggleRow(actDockOnly, "只留 Dock（隐藏任务栏）",
+		a.settings.DockOnlyEnabled())
 
 	group("壁纸")
 	cur := WallpaperIndex(a.settings.WallpaperStyle)
@@ -161,8 +161,8 @@ func (a *app) settingsAction(action int) {
 		a.toggleDesktopIcons()
 	case action == actDockAutoHide:
 		a.toggleDockAutoHide()
-	case action == actTaskbarAutoHide:
-		a.toggleTaskbarAutoHide()
+	case action == actDockOnly:
+		a.toggleDockOnly()
 	case action == actAutostart:
 		a.toggleAutostart()
 	case action == actNextWallpaper:

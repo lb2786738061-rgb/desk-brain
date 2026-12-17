@@ -8,7 +8,10 @@ import (
 	"unsafe"
 )
 
-// Taskbar handling: ensure visible, native auto-hide only, never SW_HIDE.
+// Taskbar handling for 「只留 Dock（隐藏任务栏）」: hide primary +
+// secondary taskbars, reserve Dock space in the work area, and always
+// be able to put everything back (Ctrl+Alt+T rescue, exit, and the
+// crash-recovery record restored on next start).
 
 const (
 	abmGetState = 0x00000004
@@ -16,6 +19,9 @@ const (
 
 	absAutoHide    = 0x1
 	absAlwaysOnTop = 0x2
+
+	spiSetWorkArea = 0x002F
+	dockReservePx  = dockHeight + dockMargin
 )
 
 type appBarData struct {
@@ -33,6 +39,22 @@ func taskbarHwnd() hwnd {
 	return h
 }
 
+func secondaryTaskbars() []hwnd {
+	var out []hwnd
+	class := utf16("Shell_SecondaryTrayWnd")
+	var prev hwnd
+	for {
+		h, _, _ := procFindWindowExW.Call(0, prev,
+			uintptr(unsafe.Pointer(class)), 0)
+		if h == 0 {
+			break
+		}
+		out = append(out, h)
+		prev = h
+	}
+	return out
+}
+
 func taskbarState() uintptr {
 	bar := appBarData{Hwnd: taskbarHwnd()}
 	bar.Size = uint32(unsafe.Sizeof(bar))
@@ -46,36 +68,158 @@ func setTaskbarState(state uintptr) {
 	procSHAppBarMessage.Call(abmSetState, uintptr(unsafe.Pointer(&bar)))
 }
 
-// ensureTaskbarsVisible shows primary + secondary taskbars. This is the
-// only visibility operation DeskBrain ever performs on the taskbar.
 func ensureTaskbarsVisible() {
 	if h := taskbarHwnd(); h != 0 && !isVisible(h) {
 		showWindow(h, swShow)
 	}
-	class := utf16("Shell_SecondaryTrayWnd")
-	var prev hwnd
-	for {
-		h, _, _ := procFindWindowExW.Call(0, prev,
-			uintptr(unsafe.Pointer(class)), 0)
-		if h == 0 {
-			break
-		}
+	for _, h := range secondaryTaskbars() {
 		if !isVisible(h) {
 			showWindow(h, swShow)
 		}
-		prev = h
 	}
 }
 
+func hideTaskbars() {
+	if h := taskbarHwnd(); h != 0 && isVisible(h) {
+		showWindow(h, swHide)
+	}
+	for _, h := range secondaryTaskbars() {
+		if isVisible(h) {
+			showWindow(h, swHide)
+		}
+	}
+}
+
+func taskbarVisible() bool {
+	h := taskbarHwnd()
+	return h != 0 && isVisible(h)
+}
+
+func taskbarHeight() int32 {
+	h := taskbarHwnd()
+	if h == 0 {
+		return 48
+	}
+	var r rect
+	procGetWindowRect.Call(h, uintptr(unsafe.Pointer(&r)))
+	if r.H() <= 0 {
+		return 48
+	}
+	return r.H()
+}
+
+func getWorkAreaRect() WorkAreaRect {
+	r := workArea()
+	return WorkAreaRect{r.Left, r.Top, r.Right, r.Bottom}
+}
+
+func setWorkAreaRect(w WorkAreaRect) {
+	r := rect{w.Left, w.Top, w.Right, w.Bottom}
+	procSystemParametersInfoW.Call(spiSetWorkArea, 0,
+		uintptr(unsafe.Pointer(&r)), spifSendChange) // broadcast only, not persisted
+}
+
+// restoreWorkArea puts back the work area captured before we hid the
+// taskbar. If that area was the full screen (taskbar was auto-hiding)
+// but the taskbar is now shown for good, reserve its height instead,
+// so maximized windows don't slide underneath it.
+func restoreWorkArea(orig WorkAreaRect, taskbarShown bool) {
+	sw, sh := screenSize()
+	if orig.Right <= orig.Left || orig.Bottom <= orig.Top {
+		orig = WorkAreaRect{0, 0, sw, sh}
+	}
+	if taskbarShown && orig.Left <= 0 && orig.Top <= 0 &&
+		orig.Right >= sw && orig.Bottom >= sh {
+		orig.Bottom = sh - taskbarHeight()
+	}
+	setWorkAreaRect(orig)
+}
+
 func applyTaskbarDecision(d TaskbarDecision) {
+	// Clear native auto-hide first: a hidden taskbar that also
+	// auto-hides can pop back on edge hover and fight the Dock.
+	if d.ClearAutoHide {
+		setTaskbarState((taskbarState() &^ absAutoHide) | absAlwaysOnTop)
+	}
+	if d.HideTaskbar {
+		hideTaskbars()
+	}
 	if d.EnsureVisible {
 		ensureTaskbarsVisible()
 	}
-	state := taskbarState()
-	if d.SetAutoHide {
-		setTaskbarState(state | absAutoHide | absAlwaysOnTop)
-	} else if d.ClearAutoHide {
-		setTaskbarState((state &^ absAutoHide) | absAlwaysOnTop)
+}
+
+// ---- App-level Dock-only orchestration ----
+
+// recoverTaskbarIfNeeded runs first at startup: if a previous run
+// crashed/killed while the taskbar was hidden, restore taskbar and
+// work area from the recovery record before applying settings again.
+func (a *app) recoverTaskbarIfNeeded() {
+	rec, ok := LoadTaskbarRecovery(a.recoveryPath)
+	if !ok {
+		return
+	}
+	ensureTaskbarsVisible()
+	setTaskbarState(rec.OrigAppBar)
+	restoreWorkArea(rec.WorkArea, rec.OrigAppBar&absAutoHide == 0)
+	ClearTaskbarRecovery(a.recoveryPath)
+}
+
+// applyDockOnly applies the current DockOnly setting. Turning it on
+// captures the original appbar state + work area and writes the
+// crash-recovery record before hiding anything.
+func (a *app) applyDockOnly() {
+	if a.settings.DockOnlyEnabled() && a.settings.DockEnabled {
+		if !a.taskbarHiddenByUs {
+			a.origAppBar = taskbarState()
+			a.origWorkArea = getWorkAreaRect()
+			_ = SaveTaskbarRecovery(a.recoveryPath, TaskbarRecovery{
+				Active: true, OrigAppBar: a.origAppBar,
+				WorkArea: a.origWorkArea,
+			})
+		}
+		applyTaskbarDecision(DecideTaskbar(TaskbarDockOnly, true))
+		sw, sh := screenSize()
+		setWorkAreaRect(DockWorkArea(sw, sh, dockReservePx))
+		a.taskbarHiddenByUs = true
+		return
+	}
+	a.restoreTaskbar(false)
+}
+
+// restoreTaskbar shows the taskbar and restores the work area,
+// clearing the recovery record. With restoreOrigAppBar (exit), the
+// exact pre-DeskBrain appbar state goes back; without it (rescue /
+// toggle off) native auto-hide is cleared so both rows really show.
+func (a *app) restoreTaskbar(restoreOrigAppBar bool) {
+	wasHidden := a.taskbarHiddenByUs
+	ensureTaskbarsVisible()
+	if restoreOrigAppBar {
+		setTaskbarState(a.origAppBar)
+	} else {
+		setTaskbarState((taskbarState() &^ absAutoHide) | absAlwaysOnTop)
+	}
+	if wasHidden {
+		shown := !restoreOrigAppBar || a.origAppBar&absAutoHide == 0
+		restoreWorkArea(a.origWorkArea, shown)
+	}
+	a.taskbarHiddenByUs = false
+	ClearTaskbarRecovery(a.recoveryPath)
+}
+
+// enforceDockOnly runs on the 1s timer: Explorer can resurrect the
+// taskbar (restart, display change, Win key) and reset the work area
+// to full screen. While Dock-only is on, quietly put both back.
+func (a *app) enforceDockOnly() {
+	if !a.taskbarHiddenByUs || !a.settings.DockOnlyEnabled() {
+		return
+	}
+	_, sh := screenSize()
+	if taskbarVisible() || getWorkAreaRect().Bottom != sh-dockReservePx {
+		applyTaskbarDecision(DecideTaskbar(TaskbarDockOnly, true))
+		sw, _ := screenSize()
+		setWorkAreaRect(DockWorkArea(sw, sh, dockReservePx))
+		a.refreshDock()
 	}
 }
 

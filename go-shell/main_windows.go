@@ -28,7 +28,7 @@ const (
 	menuOrganizer        = 1005
 	menuHideIcons        = 1006
 	menuDockAutoHide     = 1007
-	menuTaskbarAutoHide  = 1008
+	menuDockOnly         = 1008
 	menuNextWallpaper    = 1009
 	menuRestoreWallpaper = 1010
 	menuSettings         = 1011
@@ -40,20 +40,23 @@ type app struct {
 	settingsPath string
 	exePath      string
 
-	mainWnd       hwnd // hidden: tray + hotkeys + timer
-	dockWnd       hwnd
-	launchWnd     hwnd
-	settingsWnd   hwnd
-	settingsHover int
-	trayAdded     bool
-	trayIcon      uintptr // self-drawn bright icon (stock one was invisible in overflow)
-	origAppBar    uintptr // taskbar state at startup, restored on exit
-	rescued       bool
-	dockItems     []DockItem
-	dockWindows   map[string]hwnd // item key -> representative window
-	iconCache     map[string]uintptr
-	hoverIndex    int
-	launchShown   bool
+	mainWnd           hwnd // hidden: tray + hotkeys + timer
+	dockWnd           hwnd
+	launchWnd         hwnd
+	settingsWnd       hwnd
+	settingsHover     int
+	trayAdded         bool
+	trayIcon          uintptr // self-drawn bright icon (stock one was invisible in overflow)
+	origAppBar        uintptr // taskbar state before we hid it, restored on exit
+	origWorkArea      WorkAreaRect
+	recoveryPath      string // crash-recovery record next to settings.json
+	taskbarHiddenByUs bool
+	rescued           bool
+	dockItems         []DockItem
+	dockWindows       map[string]hwnd // item key -> representative window
+	iconCache         map[string]uintptr
+	hoverIndex        int
+	launchShown       bool
 
 	// Dock auto-hide state.
 	dockReveal       float64 // 1 = fully shown, 0 = hidden strip only
@@ -98,18 +101,22 @@ func main() {
 	a := &app{
 		settings:     LoadSettings(settingsPath),
 		settingsPath: settingsPath,
-		exePath:      exe,
-		dockWindows:  map[string]hwnd{},
-		iconCache:    map[string]uintptr{},
-		hoverIndex:   -1,
-		dockReveal:   1, // start visible so it is discoverable, then auto-hide
+		recoveryPath: filepath.Join(filepath.Dir(settingsPath),
+			"taskbar-recovery.json"),
+		exePath:     exe,
+		dockWindows: map[string]hwnd{},
+		iconCache:   map[string]uintptr{},
+		hoverIndex:  -1,
+		dockReveal:  1, // start visible so it is discoverable, then auto-hide
 	}
 	theApp = a
 
-	// Taskbar iron rule: ensure visible at startup, remember original
-	// appbar state so exit can restore it. Never fully hide it.
+	// Crash safety first: if a previous run died with the taskbar
+	// hidden, restore taskbar + work area before anything else, then
+	// re-apply the current setting below (Dock-only default ON).
+	a.recoverTaskbarIfNeeded()
 	a.origAppBar = taskbarState()
-	applyTaskbarDecision(DecideTaskbar(a.settings.Mode(), a.settings.DockEnabled))
+	a.origWorkArea = getWorkAreaRect()
 
 	wndProc := sharedWndProc()
 	if !registerClass("DeskBrainMain", wndProc, 0) {
@@ -138,6 +145,9 @@ func main() {
 	procSetTimer.Call(a.mainWnd, timerDock, 100, 0)
 	a.dockLastInsideMs = tickMs()
 
+	// 只留一排：hide the Windows taskbar (default), Dock贴屏幕底部.
+	// Rescue is Ctrl+Alt+T; exit and crash recovery restore it.
+	a.applyDockOnly()
 	if a.settings.DockEnabled {
 		a.createDock()
 		a.refreshDock()
@@ -198,9 +208,9 @@ func (a *app) shutdown() {
 		procDestroyIcon.Call(a.trayIcon)
 		a.trayIcon = 0
 	}
-	// Restore the taskbar to how we found it (and never leave it hidden).
-	setTaskbarState(a.origAppBar)
-	ensureTaskbarsVisible()
+	// Restore taskbar + work area to how we found them; never leave
+	// the taskbar hidden after we exit.
+	a.restoreTaskbar(true)
 	_ = SaveSettings(a.settingsPath, a.settings)
 }
 
@@ -239,6 +249,7 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			return 0
 		}
 		if wParam == timerRefresh {
+			a.enforceDockOnly()
 			if a.settings.DockEnabled {
 				a.refreshDock()
 			}
@@ -281,8 +292,8 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			a.toggleDesktopIcons()
 		case menuDockAutoHide:
 			a.toggleDockAutoHide()
-		case menuTaskbarAutoHide:
-			a.toggleTaskbarAutoHide()
+		case menuDockOnly:
+			a.toggleDockOnly()
 		case menuNextWallpaper:
 			a.nextWallpaper()
 		case menuRestoreWallpaper:
@@ -294,9 +305,14 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		}
 		return 0
 	case wmDisplayChg:
+		a.enforceDockOnly()
 		if a.dockWnd != 0 {
 			a.refreshDock()
 		}
+		return 0
+	case wmEndSession:
+		// Logging off / shutting down: put the taskbar back now.
+		a.restoreTaskbar(true)
 		return 0
 	case wmDestroy:
 		procPostQuitMessage.Call(0)
@@ -306,12 +322,19 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 	return r
 }
 
+// rescueTaskbar (Ctrl+Alt+T / menu / settings): taskbar back at
+// once, work area restored, and Dock-only turned off in settings so
+// it stays found.
 func (a *app) rescueTaskbar() {
-	applyTaskbarDecision(RescueDecision())
+	off := false
+	a.settings.DockOnly = &off
+	a.restoreTaskbar(false)
 	a.rescued = true
-	// Rescue also turns auto-hide off in settings so it stays found.
-	a.settings.TaskbarMode = TaskbarAlwaysVisible.String()
 	_ = SaveSettings(a.settingsPath, a.settings)
+	a.dockReveal = 1
+	a.dockLastInsideMs = tickMs()
+	a.refreshDock()
+	a.invalidateSettings()
 }
 
 func (a *app) openUI() {
@@ -474,8 +497,8 @@ func (a *app) showTrayHintOnce() {
 	d.InfoFlags = niifInfo
 	copy(d.InfoTitle[:], utf16Slice("DeskBrain 已启动"))
 	copy(d.Info[:], utf16Slice(
-		"点托盘图标或 Dock 右键：换壁纸、桌面整理、退出。\n"+
-			"快捷键 Ctrl+Alt+W 换壁纸，Ctrl+Alt+Q 退出。"))
+		"只留 Dock 一排，任务栏已隐藏。Dock 右键：设置、换壁纸、退出。\n"+
+			"Ctrl+Alt+T 找回任务栏，Ctrl+Alt+S 设置，Ctrl+Alt+Q 退出。"))
 	procShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&d)))
 	a.settings.TrayHintShown = true
 	_ = SaveSettings(a.settingsPath, a.settings)
@@ -544,11 +567,11 @@ func (a *app) showTrayMenu() {
 		dockHideFlags |= mfChecked
 	}
 	appendItem(dockHideFlags, menuDockAutoHide, "Dock 自动隐藏（移到底部唤出）")
-	tbHideFlags := uintptr(mfString)
-	if a.settings.Mode() == TaskbarAutoHideNative {
-		tbHideFlags |= mfChecked
+	dockOnlyFlags := uintptr(mfString)
+	if a.settings.DockOnlyEnabled() {
+		dockOnlyFlags |= mfChecked
 	}
-	appendItem(tbHideFlags, menuTaskbarAutoHide, "任务栏自动隐藏（边缘唤出）")
+	appendItem(dockOnlyFlags, menuDockOnly, "只留 Dock（隐藏任务栏）")
 	autoFlags := uintptr(mfString)
 	if a.settings.Autostart {
 		autoFlags |= mfChecked
@@ -657,19 +680,18 @@ func (a *app) toggleDockAutoHide() {
 	a.paintDock()
 }
 
-// toggleTaskbarAutoHide flips the native Windows taskbar auto-hide
-// (ABS_AUTOHIDE, edge reveal). It is never fully hidden, and
-// Ctrl+Alt+T rescue still turns it back off. Off by default: only
-// brain's explicit menu choice enables it.
-func (a *app) toggleTaskbarAutoHide() {
-	if a.settings.Mode() == TaskbarAutoHideNative {
-		a.settings.TaskbarMode = TaskbarAlwaysVisible.String()
-	} else {
-		a.settings.TaskbarMode = TaskbarAutoHideNative.String()
-	}
-	applyTaskbarDecision(DecideTaskbar(a.settings.Mode(), a.settings.DockEnabled))
+// toggleDockOnly flips 「只留 Dock（隐藏任务栏）」. On (the default):
+// taskbar hidden, work area reserves the Dock strip, Dock贴底.
+// Off: taskbar and work area restored, both rows show. Ctrl+Alt+T
+// rescue forces it off. The old native taskbar auto-hide option is
+// merged into this one so the two can't fight.
+func (a *app) toggleDockOnly() {
+	v := !a.settings.DockOnlyEnabled()
+	a.settings.DockOnly = &v
 	_ = SaveSettings(a.settingsPath, a.settings)
+	a.applyDockOnly()
 	a.dockLastInsideMs = tickMs()
 	a.dockReveal = 1
-	a.refreshDock() // work area changed: reposition above/at the edge
+	a.refreshDock() // anchor changed: bottom edge vs above taskbar
+	a.invalidateSettings()
 }

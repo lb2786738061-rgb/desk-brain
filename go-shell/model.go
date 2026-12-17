@@ -6,61 +6,88 @@ import (
 	"strings"
 )
 
-// ---- Taskbar policy (portable, mirrors core/taskbar_policy) ----
+// ---- Taskbar policy (portable) ----
 //
-// Iron rule inherited from the C++ core: the Windows taskbar is NEVER fully
-// hidden. There is deliberately no FullyHidden mode. The only hiding that
-// exists is the native Windows auto-hide (edge reveal), and only when the
-// user explicitly enables it.
+// brain's call (2026-12-17, after seeing Dock + taskbar as two duplicate
+// rows): 「只留一排就够了」. So the default is now Dock-only: DeskBrain
+// hides the Windows taskbar and the Dock is the single bottom row.
+// This is only safe with the rescue paths, which are part of the policy:
+// Ctrl+Alt+T shows the taskbar again and turns the option off, exiting
+// DeskBrain always restores taskbar + work area, and a recovery record
+// lets the next start restore first if the previous run crashed.
 
 type TaskbarMode int
 
 const (
-	TaskbarAlwaysVisible  TaskbarMode = iota
-	TaskbarAutoHideNative             // native ABS_AUTOHIDE, edge reveal
+	TaskbarDockOnly      TaskbarMode = iota // hide taskbar, only the Dock row
+	TaskbarAlwaysVisible                    // both rows shown
 )
 
-// ParseTaskbarMode parses a persisted setting value. Legacy "fully-hidden"
-// (the original project's behaviour that made open programs unfindable) is
-// rejected so it can never sneak back in through an old config file.
+// ParseTaskbarMode parses a persisted setting value. The old
+// "auto-hide" (native ABS_AUTOHIDE) option is merged into Dock-only:
+// it meant "don't show me two rows", which is exactly what Dock-only
+// does properly. Legacy "fully-hidden" from the original project is
+// still rejected as a value (hiding only ever happens through the
+// explicit, rescuable Dock-only option).
 func ParseTaskbarMode(s string) (TaskbarMode, bool) {
 	switch strings.ToLower(strings.TrimSpace(s)) {
-	case "", "always-visible", "visible":
+	case "", "dock-only", "only-dock", "hide-taskbar", "auto-hide", "autohide":
+		return TaskbarDockOnly, true
+	case "always-visible", "visible":
 		return TaskbarAlwaysVisible, true
-	case "auto-hide", "autohide":
-		return TaskbarAutoHideNative, true
 	default: // includes "fully-hidden"
 		return TaskbarAlwaysVisible, false
 	}
 }
 
 func (m TaskbarMode) String() string {
-	if m == TaskbarAutoHideNative {
-		return "auto-hide"
+	if m == TaskbarAlwaysVisible {
+		return "always-visible"
 	}
-	return "always-visible"
+	return "dock-only"
 }
 
 // TaskbarDecision is what the shell should do to the taskbar right now.
 type TaskbarDecision struct {
+	HideTaskbar   bool // SW_HIDE primary + secondary taskbars
 	EnsureVisible bool // ShowWindow(SW_SHOW) the taskbar(s)
-	SetAutoHide   bool // apply native ABS_AUTOHIDE
-	ClearAutoHide bool // remove native ABS_AUTOHIDE
+	ClearAutoHide bool // remove native ABS_AUTOHIDE so it can't fight us
 }
 
-// DecideTaskbar: enabling the Dock never changes the taskbar decision
-// (the original project's Dock-demanded auto-hide is the bug we avoid).
+// DecideTaskbar: Dock-only hides the taskbar, but only while the Dock
+// itself is enabled — never leave the user with zero rows.
 func DecideTaskbar(mode TaskbarMode, dockEnabled bool) TaskbarDecision {
-	_ = dockEnabled // deliberately ignored
-	if mode == TaskbarAutoHideNative {
-		return TaskbarDecision{EnsureVisible: true, SetAutoHide: true}
+	if mode == TaskbarDockOnly && dockEnabled {
+		return TaskbarDecision{HideTaskbar: true, ClearAutoHide: true}
 	}
 	return TaskbarDecision{EnsureVisible: true, ClearAutoHide: true}
 }
 
-// RescueDecision is the one-action "找回任务栏": always visible, auto-hide off.
+// RescueDecision is the one-action "找回任务栏": taskbar back, Dock-only off.
 func RescueDecision() TaskbarDecision {
 	return TaskbarDecision{EnsureVisible: true, ClearAutoHide: true}
+}
+
+// WorkAreaRect is the portable form of the Windows work area
+// (SPI_GETWORKAREA), persisted in the crash-recovery record.
+type WorkAreaRect struct {
+	Left   int32 `json:"left"`
+	Top    int32 `json:"top"`
+	Right  int32 `json:"right"`
+	Bottom int32 `json:"bottom"`
+}
+
+// DockWorkArea is the work area while Dock-only is on: full screen
+// minus a bottom reserve for the Dock, so maximized windows stop
+// above the Dock instead of sliding underneath it.
+func DockWorkArea(screenW, screenH, reserve int32) WorkAreaRect {
+	if reserve < 0 {
+		reserve = 0
+	}
+	if reserve > screenH {
+		reserve = screenH
+	}
+	return WorkAreaRect{Left: 0, Top: 0, Right: screenW, Bottom: screenH - reserve}
 }
 
 // ---- Dock model (portable) ----

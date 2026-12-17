@@ -5,28 +5,96 @@ import (
 	"testing"
 )
 
-func TestParseTaskbarModeRejectsFullyHidden(t *testing.T) {
+func TestParseTaskbarMode(t *testing.T) {
 	if _, ok := ParseTaskbarMode("fully-hidden"); ok {
-		t.Fatal("fully-hidden must be rejected")
+		t.Fatal("fully-hidden must be rejected as a value")
 	}
-	if m, ok := ParseTaskbarMode("auto-hide"); !ok || m != TaskbarAutoHideNative {
-		t.Fatalf("auto-hide: got %v %v", m, ok)
+	// Old native auto-hide option migrates into Dock-only.
+	if m, ok := ParseTaskbarMode("auto-hide"); !ok || m != TaskbarDockOnly {
+		t.Fatalf("auto-hide migration: got %v %v", m, ok)
 	}
-	if m, ok := ParseTaskbarMode(""); !ok || m != TaskbarAlwaysVisible {
-		t.Fatalf("empty: got %v %v", m, ok)
+	if m, ok := ParseTaskbarMode("dock-only"); !ok || m != TaskbarDockOnly {
+		t.Fatalf("dock-only: got %v %v", m, ok)
+	}
+	if m, ok := ParseTaskbarMode(""); !ok || m != TaskbarDockOnly {
+		t.Fatalf("empty should default to dock-only: got %v %v", m, ok)
+	}
+	if m, ok := ParseTaskbarMode("always-visible"); !ok || m != TaskbarAlwaysVisible {
+		t.Fatalf("always-visible: got %v %v", m, ok)
 	}
 }
 
-func TestDockNeverHidesTaskbar(t *testing.T) {
-	for _, dock := range []bool{false, true} {
-		d := DecideTaskbar(TaskbarAlwaysVisible, dock)
-		if !d.EnsureVisible || d.SetAutoHide || !d.ClearAutoHide {
-			t.Fatalf("dock=%v decision=%+v", dock, d)
-		}
+func TestDockOnlyDecision(t *testing.T) {
+	d := DecideTaskbar(TaskbarDockOnly, true)
+	if !d.HideTaskbar || d.EnsureVisible || !d.ClearAutoHide {
+		t.Fatalf("dock-only decision=%+v", d)
+	}
+	// Dock disabled: never hide the taskbar (zero rows is not allowed).
+	d = DecideTaskbar(TaskbarDockOnly, false)
+	if d.HideTaskbar || !d.EnsureVisible {
+		t.Fatalf("dock disabled decision=%+v", d)
+	}
+	d = DecideTaskbar(TaskbarAlwaysVisible, true)
+	if d.HideTaskbar || !d.EnsureVisible || !d.ClearAutoHide {
+		t.Fatalf("both rows decision=%+v", d)
 	}
 	r := RescueDecision()
-	if !r.EnsureVisible || !r.ClearAutoHide || r.SetAutoHide {
+	if r.HideTaskbar || !r.EnsureVisible || !r.ClearAutoHide {
 		t.Fatalf("rescue=%+v", r)
+	}
+}
+
+func TestDockOnlyDefaultsOnAndMigration(t *testing.T) {
+	if !DefaultSettings().DockOnlyEnabled() {
+		t.Fatal("dock-only should default on")
+	}
+	// Old settings files (no dockOnly field), whatever the old
+	// taskbarMode, migrate to dock-only on.
+	for _, legacy := range []string{"always-visible", "auto-hide", ""} {
+		old := Settings{TaskbarMode: legacy}.Normalized()
+		if !old.DockOnlyEnabled() || old.Mode() != TaskbarDockOnly ||
+			old.TaskbarMode != "dock-only" {
+			t.Fatalf("legacy %q not migrated: %+v", legacy, old)
+		}
+	}
+	// Explicit off is respected and mirrored.
+	off := false
+	s := DefaultSettings()
+	s.DockOnly = &off
+	n := s.Normalized()
+	if n.DockOnlyEnabled() || n.Mode() != TaskbarAlwaysVisible ||
+		n.TaskbarMode != "always-visible" {
+		t.Fatalf("explicit off not respected: %+v", n)
+	}
+}
+
+func TestDockWorkAreaReserve(t *testing.T) {
+	wa := DockWorkArea(1920, 1080, 60)
+	if wa != (WorkAreaRect{0, 0, 1920, 1020}) {
+		t.Fatalf("work area=%+v", wa)
+	}
+	if wa := DockWorkArea(1920, 1080, 99999); wa.Bottom != 0 {
+		t.Fatalf("reserve clamp: %+v", wa)
+	}
+}
+
+func TestTaskbarRecoveryRoundTrip(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "taskbar-recovery.json")
+	if _, ok := LoadTaskbarRecovery(path); ok {
+		t.Fatal("missing record must not load")
+	}
+	rec := TaskbarRecovery{Active: true, OrigAppBar: 2,
+		WorkArea: WorkAreaRect{0, 0, 1920, 1032}}
+	if err := SaveTaskbarRecovery(path, rec); err != nil {
+		t.Fatal(err)
+	}
+	got, ok := LoadTaskbarRecovery(path)
+	if !ok || got != rec {
+		t.Fatalf("round trip: %+v %v", got, ok)
+	}
+	ClearTaskbarRecovery(path)
+	if _, ok := LoadTaskbarRecovery(path); ok {
+		t.Fatal("cleared record must not load")
 	}
 }
 
@@ -102,7 +170,7 @@ func TestSettingsRoundTripAndRepair(t *testing.T) {
 
 	s := DefaultSettings()
 	s.Autostart = true
-	s.TaskbarMode = "fully-hidden" // must be repaired on save
+	s.TaskbarMode = "fully-hidden" // mirror repaired from DockOnly on save
 	s.PinnedApps = []string{`C:\Apps\Code.exe`}
 	if err := SaveSettings(path, s); err != nil {
 		t.Fatal(err)
@@ -111,7 +179,8 @@ func TestSettingsRoundTripAndRepair(t *testing.T) {
 	if !got.Autostart || len(got.PinnedApps) != 1 {
 		t.Fatalf("round trip: %+v", got)
 	}
-	if got.Mode() != TaskbarAlwaysVisible {
+	if got.Mode() != TaskbarDockOnly || got.TaskbarMode != "dock-only" ||
+		!got.DockOnlyEnabled() {
 		t.Fatalf("fully-hidden not repaired: %q", got.TaskbarMode)
 	}
 

@@ -13,9 +13,10 @@ import (
 // Bottom Dock: layered window, GDI glass painting, running-app enumeration
 // (including UWP ApplicationFrameHost resolution), click activate/minimize.
 
-// Compact Dock: 38px icons in a 54px bar that only wraps its icons,
-// floating just above the taskbar. The hover name lives in a transparent
-// strip above the bar so it costs no permanent screen space.
+// Compact Dock: 38px icons in a 54px bar that only wraps its icons.
+// Dock-only (default):贴屏幕底部，the single bottom row. Dock-only
+// off: floats just above the taskbar. The hover name lives in a
+// transparent strip above the bar so it costs no permanent space.
 const (
 	dockIcon   = 38
 	dockSlot   = 46
@@ -308,17 +309,26 @@ func (a *app) paintDock() {
 	n := len(a.dockItems)
 	w := dockWidth(a.dockSlots())
 	wa := workArea()
-	x := wa.Left + (wa.W()-w)/2
-	visualY := wa.Bottom - dockHeight - dockMargin
+	// Anchor: Dock-only贴屏幕底部 (work area already reserves the
+	// Dock strip above it); otherwise sit above the taskbar.
+	anchorBottom := wa.Bottom
+	anchorLeft, anchorW := wa.Left, wa.W()
+	if a.settings.DockOnlyEnabled() && a.settings.DockEnabled {
+		sw, sh := screenSize()
+		anchorBottom = sh
+		anchorLeft, anchorW = 0, sw
+	}
+	x := anchorLeft + (anchorW-w)/2
+	visualY := anchorBottom - dockHeight - dockMargin
 	a.dockRect = rect{x, visualY, x + w, visualY + dockHeight}
-	a.dockStripRect = rect{x, wa.Bottom - dockStripH, x + w, wa.Bottom}
+	a.dockStripRect = rect{x, anchorBottom - dockStripH, x + w, anchorBottom}
 
 	if a.dockReveal <= 0 {
-		// Auto-hidden: only a 3px sliver at the work-area bottom edge
-		// (just above the taskbar, or at the screen edge when the
-		// taskbar itself auto-hides). Hovering it / the bottom edge
-		// brings the Dock back.
-		a.paintLayered(w, dockStripH, x, wa.Bottom-dockStripH, 100,
+		// Auto-hidden: only a 3px sliver at the bottom edge (screen
+		// edge in Dock-only, just above the taskbar otherwise).
+		// Hovering it / pushing the cursor to the bottom edge brings
+		// the Dock back.
+		a.paintLayered(w, dockStripH, x, anchorBottom-dockStripH, 100,
 			func(memDC hdc, pixels []uint32) {
 				brush, _, _ := procCreateSolidBrush.Call(rgb(120, 128, 150))
 				r := rect{0, 0, w, dockStripH}
@@ -334,7 +344,7 @@ func (a *app) paintDock() {
 	}
 
 	h := int32(dockLabelH + dockHeight)
-	// Slide: as reveal goes 1->0 the bar sinks below the work-area edge.
+	// Slide: as reveal goes 1->0 the bar sinks below the anchor edge.
 	slide := int32((1 - a.dockReveal) * float64(dockHeight+dockMargin))
 	y := visualY - dockLabelH + slide
 	alphaScale := int(35 + 65*a.dockReveal)
