@@ -185,9 +185,17 @@ func dockWidth(n int) int32 {
 	return int32(dockPadX*2 + n*dockSlot)
 }
 
+// Two fixed buttons sit after the app icons so wallpaper and exit are
+// findable without hunting the tray: [apps...] [壁纸] [退出].
+const dockExtraButtons = 2
+
+func (a *app) dockSlots() int { return len(a.dockItems) + dockExtraButtons }
+
+// dockItemAt returns a slot index: <len(dockItems) is an app,
+// len(dockItems) is the wallpaper button, +1 is the exit button.
 func (a *app) dockItemAt(x int32) int {
 	idx := int(x-dockPadX) / dockSlot
-	if x < dockPadX || idx < 0 || idx >= len(a.dockItems) {
+	if x < dockPadX || idx < 0 || idx >= a.dockSlots() {
 		return -1
 	}
 	return idx
@@ -298,7 +306,7 @@ func (a *app) paintDock() {
 		return
 	}
 	n := len(a.dockItems)
-	w := dockWidth(n)
+	w := dockWidth(a.dockSlots())
 	wa := workArea()
 	x := wa.Left + (wa.W()-w)/2
 	visualY := wa.Bottom - dockHeight - dockMargin
@@ -349,8 +357,17 @@ func (a *app) paintDock() {
 		}
 
 		// Hover name in the transparent strip above the bar.
-		if hover >= 0 && hover < n && a.dockReveal >= 1 {
-			title := []rune(a.dockItems[hover].Title)
+		if hover >= 0 && hover < a.dockSlots() && a.dockReveal >= 1 {
+			label := ""
+			switch {
+			case hover < n:
+				label = a.dockItems[hover].Title
+			case hover == n:
+				label = "换一张壁纸"
+			default:
+				label = "退出 DeskBrain"
+			}
+			title := []rune(label)
 			if len(title) > 28 {
 				title = append(title[:28], '…')
 			}
@@ -388,7 +405,84 @@ func (a *app) paintDock() {
 				procDeleteObject.Call(pen)
 			}
 		}
+
+		// Separator, then the fixed [壁纸] [退出] buttons.
+		sepX := int32(dockPadX + n*dockSlot)
+		sepPen, _, _ := procCreatePen.Call(0, 1, rgb(95, 100, 118))
+		op, _, _ := procSelectObject.Call(memDC, sepPen)
+		procMoveToEx.Call(memDC, uintptr(sepX), uintptr(dockLabelH+10), 0)
+		procLineTo.Call(memDC, uintptr(sepX), uintptr(dockLabelH+dockHeight-10))
+		procSelectObject.Call(memDC, op)
+		procDeleteObject.Call(sepPen)
+		for b := 0; b < dockExtraButtons; b++ {
+			slot := n + b
+			size := DockIconSize(slot, hover)
+			slotX := int32(dockPadX + slot*dockSlot)
+			iconX := slotX + (dockSlot-size)/2
+			iconY := centerY - size/2
+			if b == 0 {
+				a.drawWallpaperButton(memDC, iconX, iconY, size)
+			} else {
+				a.drawExitButton(memDC, iconX, iconY, size)
+			}
+		}
 	})
+}
+
+// drawWallpaperButton: teal rounded tile, sun + mountain glyph.
+func (a *app) drawWallpaperButton(dc hdc, x, y, size int32) {
+	brush, _, _ := procCreateSolidBrush.Call(rgb(18, 140, 160))
+	pen, _, _ := procCreatePen.Call(0, 1, rgb(18, 140, 160))
+	ob, _, _ := procSelectObject.Call(dc, brush)
+	op, _, _ := procSelectObject.Call(dc, pen)
+	procRoundRect.Call(dc, uintptr(x), uintptr(y),
+		uintptr(x+size), uintptr(y+size), 10, 10)
+	// Sun.
+	sunBrush, _, _ := procCreateSolidBrush.Call(rgb(255, 214, 90))
+	procSelectObject.Call(dc, sunBrush)
+	sun := size / 5
+	procEllipse.Call(dc, uintptr(x+size*3/5), uintptr(y+size/6),
+		uintptr(x+size*3/5+sun), uintptr(y+size/6+sun))
+	procDeleteObject.Call(sunBrush)
+	// Mountain ridge.
+	mtnPen, _, _ := procCreatePen.Call(0, 3, rgb(255, 255, 255))
+	procSelectObject.Call(dc, mtnPen)
+	procMoveToEx.Call(dc, uintptr(x+4), uintptr(y+size-7), 0)
+	procLineTo.Call(dc, uintptr(x+size*2/5), uintptr(y+size*2/5))
+	procLineTo.Call(dc, uintptr(x+size*3/5), uintptr(y+size*3/5))
+	procLineTo.Call(dc, uintptr(x+size-4), uintptr(y+size-7))
+	procSelectObject.Call(dc, ob)
+	procSelectObject.Call(dc, op)
+	procDeleteObject.Call(brush)
+	procDeleteObject.Call(pen)
+	procDeleteObject.Call(mtnPen)
+}
+
+// drawExitButton: dark-red disc with a white power glyph.
+func (a *app) drawExitButton(dc hdc, x, y, size int32) {
+	brush, _, _ := procCreateSolidBrush.Call(rgb(176, 48, 56))
+	pen, _, _ := procCreatePen.Call(0, 1, rgb(176, 48, 56))
+	ob, _, _ := procSelectObject.Call(dc, brush)
+	op, _, _ := procSelectObject.Call(dc, pen)
+	procEllipse.Call(dc, uintptr(x), uintptr(y),
+		uintptr(x+size), uintptr(y+size))
+	// Power ring (open at top) approximated with an ellipse outline
+	// plus a vertical bar through the gap.
+	nullBrush, _, _ := procCreateSolidBrush.Call(rgb(176, 48, 56))
+	procSelectObject.Call(dc, nullBrush)
+	ringPen, _, _ := procCreatePen.Call(0, 3, rgb(255, 255, 255))
+	procSelectObject.Call(dc, ringPen)
+	inset := size / 4
+	procEllipse.Call(dc, uintptr(x+inset), uintptr(y+inset),
+		uintptr(x+size-inset), uintptr(y+size-inset))
+	procMoveToEx.Call(dc, uintptr(x+size/2), uintptr(y+size/5), 0)
+	procLineTo.Call(dc, uintptr(x+size/2), uintptr(y+size/2))
+	procSelectObject.Call(dc, ob)
+	procSelectObject.Call(dc, op)
+	procDeleteObject.Call(brush)
+	procDeleteObject.Call(pen)
+	procDeleteObject.Call(nullBrush)
+	procDeleteObject.Call(ringPen)
 }
 
 func (a *app) drawLetterTile(dc hdc, item DockItem, x, y, size int32) {
@@ -475,6 +569,14 @@ func dockWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		}
 		x := int32(int16(lParam & 0xFFFF))
 		idx := a.dockItemAt(x)
+		if idx == len(a.dockItems) {
+			a.nextWallpaper() // Dock wallpaper button
+			return 0
+		}
+		if idx == len(a.dockItems)+1 {
+			a.quit() // Dock power button
+			return 0
+		}
 		if idx >= 0 && idx < len(a.dockItems) {
 			item := a.dockItems[idx]
 			if target, ok := a.dockWindows[item.Key]; ok && item.Running {

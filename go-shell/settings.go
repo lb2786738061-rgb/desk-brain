@@ -27,6 +27,15 @@ type Settings struct {
 	DesktopIconsHidden bool                `json:"desktopIconsHidden"`
 	FencePositions     map[string]FencePos `json:"fencePositions"`
 	FenceCollapsed     map[string]bool     `json:"fenceCollapsed"`
+	// Wallpaper: current built-in style ID ("" = never changed by us,
+	// so a restart never swaps the user's wallpaper unasked) and the
+	// wallpaper that was set before DeskBrain first changed it, so
+	// 「恢复原壁纸」 can put it back.
+	WallpaperStyle         string `json:"wallpaperStyle,omitempty"`
+	OriginalWallpaper      string `json:"originalWallpaper,omitempty"`
+	OriginalWallpaperSaved bool   `json:"originalWallpaperSaved,omitempty"`
+	// TrayHintShown: the one-time "I'm here" balloon has been shown.
+	TrayHintShown bool `json:"trayHintShown,omitempty"`
 }
 
 func boolPtr(b bool) *bool { return &b }
@@ -70,6 +79,9 @@ func (s Settings) Normalized() Settings {
 	}
 	if s.FenceCollapsed == nil {
 		s.FenceCollapsed = map[string]bool{}
+	}
+	if s.WallpaperStyle != "" && WallpaperIndex(s.WallpaperStyle) < 0 {
+		s.WallpaperStyle = ""
 	}
 	return s
 }

@@ -15,17 +15,22 @@ const (
 	hotkeyRescue    = 1 // Ctrl+Alt+T
 	hotkeyLaunchpad = 2 // Ctrl+Alt+L
 	hotkeyHideIcons = 3 // Ctrl+Alt+H
+	hotkeyWallpaper = 4 // Ctrl+Alt+W
+	hotkeyQuit      = 5 // Ctrl+Alt+Q
 	timerRefresh    = 1
 	timerDock       = 2 // 100ms: Dock auto-hide polling/animation
 
-	menuOpenUI          = 1001
-	menuRescue          = 1002
-	menuAutostart       = 1003
-	menuExit            = 1004
-	menuOrganizer       = 1005
-	menuHideIcons       = 1006
-	menuDockAutoHide    = 1007
-	menuTaskbarAutoHide = 1008
+	menuOpenUI           = 1001
+	menuRescue           = 1002
+	menuAutostart        = 1003
+	menuExit             = 1004
+	menuOrganizer        = 1005
+	menuHideIcons        = 1006
+	menuDockAutoHide     = 1007
+	menuTaskbarAutoHide  = 1008
+	menuNextWallpaper    = 1009
+	menuRestoreWallpaper = 1010
+	menuWallpaperBase    = 1100 // + style index
 )
 
 type app struct {
@@ -37,6 +42,7 @@ type app struct {
 	dockWnd     hwnd
 	launchWnd   hwnd
 	trayAdded   bool
+	trayIcon    uintptr // self-drawn bright icon (stock one was invisible in overflow)
 	origAppBar  uintptr // taskbar state at startup, restored on exit
 	rescued     bool
 	dockItems   []DockItem
@@ -53,6 +59,7 @@ type app struct {
 	dockStripRect    rect
 	menuOpen         bool
 
+	wallpaperBusy int32 // atomic: a wallpaper PNG is being generated
 	fences        []*fence
 	fenceByWnd    map[hwnd]*fence
 	fileIconCache map[string]uintptr
@@ -110,10 +117,18 @@ func main() {
 		return
 	}
 
+	// Remember the pre-DeskBrain wallpaper once, before anything
+	// changes it, so 「恢复原壁纸」 always works. We never change the
+	// wallpaper at startup ourselves.
+	a.recordOriginalWallpaper()
+
 	a.addTray()
+	a.showTrayHintOnce()
 	procRegisterHotKey.Call(a.mainWnd, hotkeyRescue, modControl|modAlt|modNoRepeat, 'T')
 	procRegisterHotKey.Call(a.mainWnd, hotkeyLaunchpad, modControl|modAlt|modNoRepeat, 'L')
 	procRegisterHotKey.Call(a.mainWnd, hotkeyHideIcons, modControl|modAlt|modNoRepeat, 'H')
+	procRegisterHotKey.Call(a.mainWnd, hotkeyWallpaper, modControl|modAlt|modNoRepeat, 'W')
+	procRegisterHotKey.Call(a.mainWnd, hotkeyQuit, modControl|modAlt|modNoRepeat, 'Q')
 	procSetTimer.Call(a.mainWnd, timerRefresh, 1000, 0)
 	procSetTimer.Call(a.mainWnd, timerDock, 100, 0)
 	a.dockLastInsideMs = tickMs()
@@ -142,16 +157,37 @@ func main() {
 	a.shutdown()
 }
 
+// quit is the one exit path (tray menu, Dock right-click menu, Dock
+// power button, Ctrl+Alt+Q): everything restored in shutdown().
+func (a *app) quit() {
+	procPostQuitMessage.Call(0)
+}
+
 func (a *app) shutdown() {
 	procKillTimer.Call(a.mainWnd, timerRefresh)
 	procKillTimer.Call(a.mainWnd, timerDock)
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyRescue)
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyLaunchpad)
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyHideIcons)
+	procUnregisterHotKey.Call(a.mainWnd, hotkeyWallpaper)
+	procUnregisterHotKey.Call(a.mainWnd, hotkeyQuit)
 	a.destroyFences()
 	// Never leave the desktop icons hidden after we exit.
 	setDesktopIconsVisible(true)
+	// Dock / launchpad windows disappear cleanly.
+	if a.dockWnd != 0 {
+		procDestroyWindow.Call(a.dockWnd)
+		a.dockWnd = 0
+	}
+	if a.launchWnd != 0 {
+		procDestroyWindow.Call(a.launchWnd)
+		a.launchWnd = 0
+	}
 	a.removeTray()
+	if a.trayIcon != 0 {
+		procDestroyIcon.Call(a.trayIcon)
+		a.trayIcon = 0
+	}
 	// Restore the taskbar to how we found it (and never leave it hidden).
 	setTaskbarState(a.origAppBar)
 	ensureTaskbarsVisible()
@@ -177,6 +213,10 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			a.toggleLaunchpad()
 		case hotkeyHideIcons:
 			a.toggleDesktopIcons()
+		case hotkeyWallpaper:
+			a.nextWallpaper()
+		case hotkeyQuit:
+			a.quit()
 		}
 		return 0
 	case wmTimer:
@@ -195,13 +235,22 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		}
 		return 0
 	case wmTrayCallback:
-		if uint32(lParam) == wmRButtonUp || uint32(lParam) == 0x0204 /*WM_RBUTTONDOWN*/ {
+		// NOTIFYICON_VERSION_4 packs the mouse message in LOWORD.
+		// Left click opens the menu too: brain couldn't find the
+		// right-click-only entry, so both buttons now work.
+		switch uint32(lParam & 0xFFFF) {
+		case wmRButtonUp, wmLButtonUp:
 			a.showTrayMenu()
-		} else if uint32(lParam) == 0x0203 /*WM_LBUTTONDBLCLK*/ {
+		case wmLButtonDbl:
 			a.openUI()
 		}
 		return 0
 	case wmCommand:
+		if id := uint32(wParam & 0xFFFF); id >= menuWallpaperBase &&
+			id < menuWallpaperBase+uint32(len(WallpaperStyles)) {
+			a.applyWallpaperStyle(int(id - menuWallpaperBase))
+			return 0
+		}
 		switch uint32(wParam & 0xFFFF) {
 		case menuOpenUI:
 			a.openUI()
@@ -215,10 +264,14 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			a.toggleDockAutoHide()
 		case menuTaskbarAutoHide:
 			a.toggleTaskbarAutoHide()
+		case menuNextWallpaper:
+			a.nextWallpaper()
+		case menuRestoreWallpaper:
+			a.restoreOriginalWallpaper()
 		case menuAutostart:
 			a.toggleAutostart()
 		case menuExit:
-			procPostQuitMessage.Call(0)
+			a.quit()
 		}
 		return 0
 	case wmDisplayChg:
@@ -300,23 +353,89 @@ type notifyIconData struct {
 }
 
 const (
-	nimAdd     = 0
-	nimDelete  = 2
-	nifMessage = 0x01
-	nifIcon    = 0x02
-	nifTip     = 0x04
+	nimAdd        = 0
+	nimModify     = 1
+	nimDelete     = 2
+	nimSetVersion = 4
+	nifMessage    = 0x01
+	nifIcon       = 0x02
+	nifTip        = 0x04
+	nifInfo       = 0x10
+	niifInfo      = 0x01
 )
 
+type iconInfo struct {
+	IsIcon   int32
+	XHotspot uint32
+	YHotspot uint32
+	MaskBmp  uintptr
+	ColorBmp uintptr
+}
+
+// makeTrayIcon draws a bright 32x32 DeskBrain icon (teal->purple
+// gradient disc, white "D"). The previous stock IDI_APPLICATION icon
+// was indistinguishable in the tray overflow, which is why the exit
+// entry couldn't be found.
+func makeTrayIcon() uintptr {
+	const n = 32
+	screenDC, _, _ := procGetDC.Call(0)
+	defer procReleaseDC.Call(0, screenDC)
+	var bits unsafe.Pointer
+	bi := bitmapInfoHeader{Width: n, Height: -n, Planes: 1, BitCount: 32}
+	bi.Size = uint32(unsafe.Sizeof(bi))
+	colorBmp, _, _ := procCreateDIBSection.Call(screenDC,
+		uintptr(unsafe.Pointer(&bi)), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
+	if colorBmp == 0 {
+		return 0
+	}
+	pixels := unsafe.Slice((*uint32)(bits), n*n)
+	for y := 0; y < n; y++ {
+		for x := 0; x < n; x++ {
+			fx, fy := float64(x)/n, float64(y)/n
+			dx, dy := fx-0.5, fy-0.5
+			if dx*dx+dy*dy > 0.24 { // outside the disc: transparent
+				continue
+			}
+			// Diagonal gradient teal -> purple (BGRA in memory).
+			t := (fx + fy) / 2
+			r := uint32(20 + 130*t)
+			g := uint32(200 - 110*t)
+			b := uint32(190 + 60*t)
+			// White "D": vertical bar + bowl.
+			inBar := fx > 0.36 && fx < 0.46 && fy > 0.28 && fy < 0.72
+			bowl := fx >= 0.46 && fx < 0.68 && fy > 0.28 && fy < 0.72 &&
+				(fy < 0.38 || fy > 0.62 || fx > 0.58)
+			if inBar || bowl {
+				r, g, b = 255, 255, 255
+			}
+			pixels[y*n+x] = 255<<24 | r<<16 | g<<8 | b
+		}
+	}
+	maskBmp, _, _ := procCreateBitmap.Call(n, n, 1, 1, 0)
+	info := iconInfo{IsIcon: 1, MaskBmp: maskBmp, ColorBmp: colorBmp}
+	icon, _, _ := procCreateIconIndirect.Call(uintptr(unsafe.Pointer(&info)))
+	procDeleteObject.Call(colorBmp)
+	procDeleteObject.Call(maskBmp)
+	return icon
+}
+
 func (a *app) trayData() notifyIconData {
+	if a.trayIcon == 0 {
+		a.trayIcon = makeTrayIcon()
+	}
+	icon := a.trayIcon
+	if icon == 0 {
+		icon = loadStockIcon()
+	}
 	d := notifyIconData{
 		Hwnd:            a.mainWnd,
 		ID:              1,
 		Flags:           nifMessage | nifIcon | nifTip,
 		CallbackMessage: wmTrayCallback,
-		Icon:            loadStockIcon(),
+		Icon:            icon,
 	}
 	d.Size = uint32(unsafe.Sizeof(d))
-	copy(d.Tip[:], utf16Slice("DeskBrain"))
+	copy(d.Tip[:], utf16Slice("DeskBrain（点我：换壁纸 / 退出）"))
 	return d
 }
 
@@ -324,6 +443,29 @@ func (a *app) addTray() {
 	d := a.trayData()
 	r, _, _ := procShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&d)))
 	a.trayAdded = r != 0
+	if a.trayAdded {
+		d.Version = 4 // NOTIFYICON_VERSION_4
+		procShellNotifyIconW.Call(nimSetVersion, uintptr(unsafe.Pointer(&d)))
+	}
+}
+
+// showTrayHintOnce pops a one-time balloon so the tray icon (which may
+// sit in the overflow area) is discoverable: it names the two things
+// brain was looking for — wallpaper and exit.
+func (a *app) showTrayHintOnce() {
+	if !a.trayAdded || a.settings.TrayHintShown {
+		return
+	}
+	d := a.trayData()
+	d.Flags |= nifInfo
+	d.InfoFlags = niifInfo
+	copy(d.InfoTitle[:], utf16Slice("DeskBrain 已启动"))
+	copy(d.Info[:], utf16Slice(
+		"点托盘图标或 Dock 右键：换壁纸、桌面整理、退出。\n"+
+			"快捷键 Ctrl+Alt+W 换壁纸，Ctrl+Alt+Q 退出。"))
+	procShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&d)))
+	a.settings.TrayHintShown = true
+	_ = SaveSettings(a.settingsPath, a.settings)
 }
 
 func (a *app) removeTray() {
@@ -339,6 +481,8 @@ const (
 	mfString    = 0x0000
 	mfSeparator = 0x0800
 	mfChecked   = 0x0008
+	mfPopup     = 0x0010
+	mfDefault   = 0x1000 // bold
 	tpmRightBtn = 0x0002
 )
 
@@ -352,6 +496,24 @@ func (a *app) showTrayMenu() {
 		procAppendMenuW.Call(menu, flags, id, uintptr(unsafe.Pointer(utf16(text))))
 	}
 	appendItem(mfString, menuOpenUI, "打开 DeskBrain 界面")
+	appendItem(mfString, menuNextWallpaper, "换一张壁纸 (Ctrl+Alt+W)")
+	// Wallpaper style submenu; current style is check-marked.
+	if sub, _, _ := procCreatePopupMenu.Call(); sub != 0 {
+		cur := WallpaperIndex(a.settings.WallpaperStyle)
+		for i, s := range WallpaperStyles {
+			flags := uintptr(mfString)
+			if i == cur {
+				flags |= mfChecked
+			}
+			procAppendMenuW.Call(sub, flags, uintptr(menuWallpaperBase+i),
+				uintptr(unsafe.Pointer(utf16(s.Name))))
+		}
+		procAppendMenuW.Call(sub, mfSeparator, 0, 0)
+		procAppendMenuW.Call(sub, mfString, menuRestoreWallpaper,
+			uintptr(unsafe.Pointer(utf16("恢复原壁纸"))))
+		appendItem(mfPopup, sub, "壁纸风格")
+		// Submenu ownership passes to the parent menu on destroy.
+	}
 	appendItem(mfString, menuRescue, "找回任务栏 (Ctrl+Alt+T)")
 	orgFlags := uintptr(mfString)
 	if a.settings.OrganizerEnabled {
@@ -379,7 +541,10 @@ func (a *app) showTrayMenu() {
 	}
 	appendItem(autoFlags, menuAutostart, "开机自启")
 	appendItem(mfSeparator, 0, "")
-	appendItem(mfString, menuExit, "退出 DeskBrain")
+	// Exit is bold and last, in both the tray menu and the Dock
+	// right-click menu (same menu), plus Ctrl+Alt+Q and the Dock
+	// power button.
+	appendItem(mfString|mfDefault, menuExit, "退出 DeskBrain (Ctrl+Alt+Q)")
 
 	var pt point
 	procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
@@ -388,6 +553,9 @@ func (a *app) showTrayMenu() {
 	procSetForegroundWindow.Call(a.mainWnd)
 	procTrackPopupMenu.Call(menu, tpmRightBtn, uintptr(pt.X), uintptr(pt.Y),
 		0, a.mainWnd, 0)
+	// Known tray-menu quirk: without a following WM_NULL the menu can
+	// refuse to dismiss / swallow the next click.
+	procPostMessageW.Call(a.mainWnd, 0, 0, 0)
 }
 
 // ---- Dock auto-hide ----
