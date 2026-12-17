@@ -120,3 +120,55 @@ func TestSettingsRoundTripAndRepair(t *testing.T) {
 		t.Fatalf("defaults: %+v", d)
 	}
 }
+
+func TestDockShouldShow(t *testing.T) {
+	base := DockVisibilityInput{AutoHideEnabled: true, MsSinceMouseLeft: 5000}
+	if DockShouldShow(base) {
+		t.Fatal("idle auto-hide dock should be hidden")
+	}
+	if !DockShouldShow(DockVisibilityInput{AutoHideEnabled: true, MouseInDock: true}) {
+		t.Fatal("hovered dock should show")
+	}
+	if !DockShouldShow(DockVisibilityInput{AutoHideEnabled: true, MouseAtBottomEdge: true}) {
+		t.Fatal("bottom edge should reveal dock")
+	}
+	if !DockShouldShow(DockVisibilityInput{AutoHideEnabled: true, MsSinceMouseLeft: DockHideDelayMs - 1}) {
+		t.Fatal("dock should linger briefly after mouse leaves")
+	}
+	if DockShouldShow(DockVisibilityInput{AutoHideEnabled: true, MsSinceMouseLeft: DockHideDelayMs}) {
+		t.Fatal("dock should hide after delay")
+	}
+	if !DockShouldShow(DockVisibilityInput{AutoHideEnabled: false, MsSinceMouseLeft: 99999}) {
+		t.Fatal("auto-hide off should always show")
+	}
+	if DockShouldShow(DockVisibilityInput{AutoHideEnabled: false, Fullscreen: true, MouseInDock: true}) {
+		t.Fatal("fullscreen should always hide dock")
+	}
+	if !DockShouldShow(DockVisibilityInput{AutoHideEnabled: true, MenuOpen: true, MsSinceMouseLeft: 99999}) {
+		t.Fatal("open menu should keep dock up")
+	}
+}
+
+func TestDockIconSizeCompact(t *testing.T) {
+	if DockIconSize(0, -1) != 38 || DockIconSize(2, 2) != 44 ||
+		DockIconSize(1, 2) != 40 || DockIconSize(0, 2) != 38 {
+		t.Fatal("compact hover sizes wrong")
+	}
+}
+
+func TestDockAutoHideDefaultsOn(t *testing.T) {
+	if !DefaultSettings().DockAutoHideEnabled() {
+		t.Fatal("auto-hide should default on")
+	}
+	// Old settings file without the field -> still on after repair.
+	old := Settings{}.Normalized()
+	if !old.DockAutoHideEnabled() {
+		t.Fatal("missing dockAutoHide should default on")
+	}
+	off := false
+	s := DefaultSettings()
+	s.DockAutoHide = &off
+	if s.Normalized().DockAutoHideEnabled() {
+		t.Fatal("explicit off must be respected")
+	}
+}

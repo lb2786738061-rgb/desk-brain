@@ -13,12 +13,17 @@ import (
 // Bottom Dock: layered window, GDI glass painting, running-app enumeration
 // (including UWP ApplicationFrameHost resolution), click activate/minimize.
 
+// Compact Dock: 38px icons in a 54px bar that only wraps its icons,
+// floating just above the taskbar. The hover name lives in a transparent
+// strip above the bar so it costs no permanent screen space.
 const (
-	dockIcon   = 44
-	dockSlot   = 58
-	dockPadX   = 16
-	dockHeight = 82
-	dockMargin = 10 // gap above taskbar/work-area bottom
+	dockIcon   = 38
+	dockSlot   = 46
+	dockPadX   = 10
+	dockHeight = 54
+	dockMargin = 6  // gap above taskbar/work-area bottom
+	dockLabelH = 20 // transparent hover-label strip above the bar
+	dockStripH = 3  // visible sliver left when auto-hidden
 )
 
 type winEntry struct {
@@ -167,7 +172,7 @@ func (a *app) createDock() {
 	}
 	a.dockWnd = createWindow(
 		wsExLayered|wsExTopmost|wsExToolWindow|wsExNoActivate,
-		wsPopup, "DeskBrainDock", "DeskBrain Dock", 0, 0, 200, dockHeight)
+		wsPopup, "DeskBrainDock", "DeskBrain Dock", 0, 0, 200, dockLabelH+dockHeight)
 	if a.dockWnd != 0 {
 		showWindow(a.dockWnd, swShow)
 	}
@@ -235,23 +240,14 @@ var tilePalette = [][3]byte{
 	{155, 81, 224}, {45, 156, 219}, {235, 87, 160}, {18, 184, 166},
 }
 
-func (a *app) paintDock() {
-	if a.dockWnd == 0 {
-		return
-	}
-	n := len(a.dockItems)
-	w := dockWidth(n)
-	h := int32(dockHeight)
-	wa := workArea()
-	x := wa.Left + (wa.W()-w)/2
-	y := wa.Bottom - h - dockMargin
-
+// paintLayered renders a w*h per-pixel-alpha bitmap at (x,y) on the dock
+// window. draw paints into memDC; alphaScale (0-100) fades the result for
+// the auto-hide slide.
+func (a *app) paintLayered(w, h, x, y int32, alphaScale int, draw func(memDC hdc, pixels []uint32)) {
 	screenDC, _, _ := procGetDC.Call(0)
 	memDC, _, _ := procCreateCompatibleDC.Call(screenDC)
 	var bits unsafe.Pointer
-	bi := bitmapInfoHeader{
-		Width: w, Height: -h, Planes: 1, BitCount: 32,
-	}
+	bi := bitmapInfoHeader{Width: w, Height: -h, Planes: 1, BitCount: 32}
 	bi.Size = uint32(unsafe.Sizeof(bi))
 	bmp, _, _ := procCreateDIBSection.Call(screenDC,
 		uintptr(unsafe.Pointer(&bi)), 0,
@@ -263,71 +259,22 @@ func (a *app) paintDock() {
 	}
 	oldBmp, _, _ := procSelectObject.Call(memDC, bmp)
 	pixels := unsafe.Slice((*uint32)(bits), int(w*h))
+	draw(memDC, pixels)
 
-	// Glass background: rounded rect, then give it translucent alpha.
-	bgBrush, _, _ := procCreateSolidBrush.Call(rgb(28, 30, 38))
-	borderPen, _, _ := procCreatePen.Call(0, 1, rgb(95, 100, 118))
-	oldBrush, _, _ := procSelectObject.Call(memDC, bgBrush)
-	oldPen, _, _ := procSelectObject.Call(memDC, borderPen)
-	procRoundRect.Call(memDC, 0, 0, uintptr(w), uintptr(h), 22, 22)
-	procSelectObject.Call(memDC, oldBrush)
-	procSelectObject.Call(memDC, oldPen)
-	procDeleteObject.Call(bgBrush)
-	procDeleteObject.Call(borderPen)
-	for i, p := range pixels {
-		if p&0x00FFFFFF != 0 {
-			pixels[i] = p | 205<<24
-		}
-	}
-
-	// Hover label.
-	if a.hoverIndex >= 0 && a.hoverIndex < n {
-		a.drawText(memDC, a.dockItems[a.hoverIndex].Title,
-			rect{8, 2, w - 8, 20}, 12, rgb(235, 238, 245))
-	}
-
-	iconY := int32(22)
-	for i, item := range a.dockItems {
-		slotX := int32(dockPadX + i*dockSlot)
-		iconX := slotX + (dockSlot-dockIcon)/2
-		if icon := a.iconFor(item.ExePath); icon != 0 {
-			procDrawIconEx.Call(memDC, uintptr(iconX), uintptr(iconY), icon,
-				dockIcon, dockIcon, 0, 0, 3) // DI_NORMAL
-		} else {
-			a.drawLetterTile(memDC, item, iconX, iconY)
-		}
-		if item.Running {
-			cx := slotX + dockSlot/2
-			dotColor := rgb(200, 205, 215)
-			if item.Foreground {
-				dotColor = rgb(80, 220, 140)
-			}
-			brush, _, _ := procCreateSolidBrush.Call(dotColor)
-			pen, _, _ := procCreatePen.Call(0, 1, dotColor)
-			ob, _, _ := procSelectObject.Call(memDC, brush)
-			op, _, _ := procSelectObject.Call(memDC, pen)
-			procEllipse.Call(memDC, uintptr(cx-3), uintptr(iconY+dockIcon+4),
-				uintptr(cx+3), uintptr(iconY+dockIcon+10))
-			procSelectObject.Call(memDC, ob)
-			procSelectObject.Call(memDC, op)
-			procDeleteObject.Call(brush)
-			procDeleteObject.Call(pen)
-		}
-	}
-
-	// Final alpha fix-up + premultiply for UpdateLayeredWindow.
-	for i, p := range pixels {
-		alpha := p >> 24
-		if alpha == 0 && p&0x00FFFFFF != 0 {
+	// Alpha fix-up + premultiply for UpdateLayeredWindow.
+	for i, px := range pixels {
+		alpha := px >> 24
+		if alpha == 0 && px&0x00FFFFFF != 0 {
 			alpha = 255
 		}
-		if alpha == 0 || alpha == 255 {
-			pixels[i] = alpha<<24 | (p & 0x00FFFFFF)
+		alpha = alpha * uint32(alphaScale) / 100
+		if alpha == 0 {
+			pixels[i] = 0
 			continue
 		}
-		r := (p & 0xFF) * alpha / 255
-		g := ((p >> 8) & 0xFF) * alpha / 255
-		b := ((p >> 16) & 0xFF) * alpha / 255
+		r := (px & 0xFF) * alpha / 255
+		g := ((px >> 8) & 0xFF) * alpha / 255
+		b := ((px >> 16) & 0xFF) * alpha / 255
 		pixels[i] = alpha<<24 | b<<16 | g<<8 | r
 	}
 
@@ -346,7 +293,105 @@ func (a *app) paintDock() {
 	procReleaseDC.Call(0, screenDC)
 }
 
-func (a *app) drawLetterTile(dc hdc, item DockItem, x, y int32) {
+func (a *app) paintDock() {
+	if a.dockWnd == 0 {
+		return
+	}
+	n := len(a.dockItems)
+	w := dockWidth(n)
+	wa := workArea()
+	x := wa.Left + (wa.W()-w)/2
+	visualY := wa.Bottom - dockHeight - dockMargin
+	a.dockRect = rect{x, visualY, x + w, visualY + dockHeight}
+	a.dockStripRect = rect{x, wa.Bottom - dockStripH, x + w, wa.Bottom}
+
+	if a.dockReveal <= 0 {
+		// Auto-hidden: only a 3px sliver at the work-area bottom edge
+		// (just above the taskbar, or at the screen edge when the
+		// taskbar itself auto-hides). Hovering it / the bottom edge
+		// brings the Dock back.
+		a.paintLayered(w, dockStripH, x, wa.Bottom-dockStripH, 100,
+			func(memDC hdc, pixels []uint32) {
+				brush, _, _ := procCreateSolidBrush.Call(rgb(120, 128, 150))
+				r := rect{0, 0, w, dockStripH}
+				procFillRect.Call(memDC, uintptr(unsafe.Pointer(&r)), brush)
+				procDeleteObject.Call(brush)
+				for i, px := range pixels {
+					if px&0x00FFFFFF != 0 {
+						pixels[i] = px | 140<<24
+					}
+				}
+			})
+		return
+	}
+
+	h := int32(dockLabelH + dockHeight)
+	// Slide: as reveal goes 1->0 the bar sinks below the work-area edge.
+	slide := int32((1 - a.dockReveal) * float64(dockHeight+dockMargin))
+	y := visualY - dockLabelH + slide
+	alphaScale := int(35 + 65*a.dockReveal)
+	hover := a.hoverIndex
+	a.paintLayered(w, h, x, y, alphaScale, func(memDC hdc, pixels []uint32) {
+		// Glass background.
+		bgBrush, _, _ := procCreateSolidBrush.Call(rgb(28, 30, 38))
+		borderPen, _, _ := procCreatePen.Call(0, 1, rgb(95, 100, 118))
+		oldBrush, _, _ := procSelectObject.Call(memDC, bgBrush)
+		oldPen, _, _ := procSelectObject.Call(memDC, borderPen)
+		procRoundRect.Call(memDC, 0, dockLabelH, uintptr(w), uintptr(h), 16, 16)
+		procSelectObject.Call(memDC, oldBrush)
+		procSelectObject.Call(memDC, oldPen)
+		procDeleteObject.Call(bgBrush)
+		procDeleteObject.Call(borderPen)
+		for i, px := range pixels {
+			if px&0x00FFFFFF != 0 {
+				pixels[i] = px | 205<<24
+			}
+		}
+
+		// Hover name in the transparent strip above the bar.
+		if hover >= 0 && hover < n && a.dockReveal >= 1 {
+			title := []rune(a.dockItems[hover].Title)
+			if len(title) > 28 {
+				title = append(title[:28], '…')
+			}
+			a.drawText(memDC, string(title), rect{4, 1, w - 4, dockLabelH}, 12, rgb(235, 238, 245))
+		}
+
+		centerY := int32(dockLabelH + 24)
+		for i, item := range a.dockItems {
+			size := DockIconSize(i, hover)
+			slotX := int32(dockPadX + i*dockSlot)
+			iconX := slotX + (dockSlot-size)/2
+			iconY := centerY - size/2
+			if icon := a.iconFor(item.ExePath); icon != 0 {
+				procDrawIconEx.Call(memDC, uintptr(iconX), uintptr(iconY), icon,
+					uintptr(size), uintptr(size), 0, 0, 3) // DI_NORMAL
+			} else {
+				a.drawLetterTile(memDC, item, iconX, iconY, size)
+			}
+			if item.Running {
+				cx := slotX + dockSlot/2
+				cy := int32(dockLabelH + dockHeight - 6)
+				dotColor := rgb(200, 205, 215)
+				if item.Foreground {
+					dotColor = rgb(80, 220, 140)
+				}
+				brush, _, _ := procCreateSolidBrush.Call(dotColor)
+				pen, _, _ := procCreatePen.Call(0, 1, dotColor)
+				ob, _, _ := procSelectObject.Call(memDC, brush)
+				op, _, _ := procSelectObject.Call(memDC, pen)
+				procEllipse.Call(memDC, uintptr(cx-2), uintptr(cy-2),
+					uintptr(cx+2), uintptr(cy+2))
+				procSelectObject.Call(memDC, ob)
+				procSelectObject.Call(memDC, op)
+				procDeleteObject.Call(brush)
+				procDeleteObject.Call(pen)
+			}
+		}
+	})
+}
+
+func (a *app) drawLetterTile(dc hdc, item DockItem, x, y, size int32) {
 	hsh := fnv.New32a()
 	_, _ = hsh.Write([]byte(item.Key))
 	c := tilePalette[int(hsh.Sum32())%len(tilePalette)]
@@ -355,7 +400,7 @@ func (a *app) drawLetterTile(dc hdc, item DockItem, x, y int32) {
 	ob, _, _ := procSelectObject.Call(dc, brush)
 	op, _, _ := procSelectObject.Call(dc, pen)
 	procRoundRect.Call(dc, uintptr(x), uintptr(y),
-		uintptr(x+dockIcon), uintptr(y+dockIcon), 12, 12)
+		uintptr(x+size), uintptr(y+size), 10, 10)
 	procSelectObject.Call(dc, ob)
 	procSelectObject.Call(dc, op)
 	procDeleteObject.Call(brush)
@@ -366,10 +411,14 @@ func (a *app) drawLetterTile(dc hdc, item DockItem, x, y int32) {
 		letter = strings.ToUpper(string(r))
 		break
 	}
-	a.drawText(dc, letter, rect{x, y, x + dockIcon, y + dockIcon}, 22, rgb(255, 255, 255))
+	a.drawText(dc, letter, rect{x, y, x + size, y + size}, 19, rgb(255, 255, 255))
 }
 
 func (a *app) drawText(dc hdc, text string, r rect, size int32, color uintptr) {
+	a.drawTextFlags(dc, text, r, size, color, 0x1|0x4|0x20|0x8000)
+}
+
+func (a *app) drawTextFlags(dc hdc, text string, r rect, size int32, color uintptr, flags uintptr) {
 	font, _, _ := procCreateFontW.Call(
 		uintptr(-size), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0,
 		uintptr(unsafe.Pointer(utf16("Microsoft YaHei UI"))))
@@ -377,7 +426,7 @@ func (a *app) drawText(dc hdc, text string, r rect, size int32, color uintptr) {
 	procSetBkMode.Call(dc, 1) // TRANSPARENT
 	procSetTextColor.Call(dc, color)
 	procDrawTextW.Call(dc, uintptr(unsafe.Pointer(utf16(text))), ^uintptr(0),
-		uintptr(unsafe.Pointer(&r)), 0x1|0x4|0x20|0x8000)
+		uintptr(unsafe.Pointer(&r)), flags)
 	procSelectObject.Call(dc, old)
 	procDeleteObject.Call(font)
 }
@@ -393,6 +442,12 @@ func dockWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 	a := theApp
 	switch message {
 	case wmMouseMove:
+		a.dockMouseIn = true
+		a.dockLastInsideMs = tickMs()
+		if a.dockReveal < 1 {
+			a.dockReveal = 1 // hovering the strip/edge: come back now
+			a.paintDock()
+		}
 		x := int32(int16(lParam & 0xFFFF))
 		idx := a.dockItemAt(x)
 		if idx != a.hoverIndex {
@@ -404,12 +459,20 @@ func dockWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		procTrackMouseEvent.Call(uintptr(unsafe.Pointer(&tme)))
 		return 0
 	case wmMouseLeave:
+		a.dockMouseIn = false
+		a.dockLastInsideMs = tickMs()
 		if a.hoverIndex != -1 {
 			a.hoverIndex = -1
 			a.paintDock()
 		}
 		return 0
 	case wmLButtonUp:
+		if a.dockReveal < 1 {
+			a.dockReveal = 1
+			a.dockLastInsideMs = tickMs()
+			a.paintDock()
+			return 0 // first click on the strip only reveals
+		}
 		x := int32(int16(lParam & 0xFFFF))
 		idx := a.dockItemAt(x)
 		if idx >= 0 && idx < len(a.dockItems) {

@@ -58,6 +58,10 @@ var (
 	procTrackPopupMenu            = user32.NewProc("TrackPopupMenu")
 	procDestroyMenu               = user32.NewProc("DestroyMenu")
 	procGetCursorPos              = user32.NewProc("GetCursorPos")
+	procGetSystemMetrics          = user32.NewProc("GetSystemMetrics")
+	procGetWindowRect             = user32.NewProc("GetWindowRect")
+	procSetCapture                = user32.NewProc("SetCapture")
+	procReleaseCapture            = user32.NewProc("ReleaseCapture")
 	procMessageBoxW               = user32.NewProc("MessageBoxW")
 	procSystemParametersInfoW     = user32.NewProc("SystemParametersInfoW")
 	procGetDC                     = user32.NewProc("GetDC")
@@ -88,6 +92,7 @@ var (
 	procShellNotifyIconW = shell32.NewProc("Shell_NotifyIconW")
 	procShellExecuteW    = shell32.NewProc("ShellExecuteW")
 	procExtractIconExW   = shell32.NewProc("ExtractIconExW")
+	procSHGetFileInfoW   = shell32.NewProc("SHGetFileInfoW")
 	procSHAppBarMessage  = shell32.NewProc("SHAppBarMessage")
 	procDestroyIcon      = user32.NewProc("DestroyIcon")
 
@@ -97,6 +102,7 @@ var (
 	procCloseHandle               = kernel32.NewProc("CloseHandle")
 	procQueryFullProcessImageName = kernel32.NewProc("QueryFullProcessImageNameW")
 	procGetModuleHandleW          = kernel32.NewProc("GetModuleHandleW")
+	procGetTickCount64            = kernel32.NewProc("GetTickCount64")
 
 	procDwmGetWindowAttribute = dwmapi.NewProc("DwmGetWindowAttribute")
 
@@ -170,8 +176,12 @@ const (
 	wmTimer        = 0x0113
 	wmHotKey       = 0x0312
 	wmMouseMove    = 0x0200
+	wmLButtonDown  = 0x0201
 	wmLButtonUp    = 0x0202
+	wmLButtonDbl   = 0x0203
 	wmRButtonUp    = 0x0205
+	wmMouseWheel   = 0x020A
+	csDblClks      = 0x0008
 	wmMouseLeave   = 0x02A3
 	wmCommand      = 0x0111
 	wmDisplayChg   = 0x007E
@@ -197,6 +207,9 @@ const (
 	processQueryLimited = 0x1000
 
 	hwndTopmost   = ^uintptr(0) // -1
+	hwndBottom    = 1
+	swpNoSize     = 0x0001
+	swpNoMove     = 0x0002
 	swpNoActivate = 0x0010
 	swpShowWindow = 0x0040
 )
@@ -225,7 +238,12 @@ func moduleHandle() uintptr {
 }
 
 func registerClass(name string, wndProc uintptr, bgBrush uintptr) bool {
+	return registerClassStyle(name, wndProc, bgBrush, 0)
+}
+
+func registerClassStyle(name string, wndProc uintptr, bgBrush uintptr, style uint32) bool {
 	cls := wndClassEx{
+		Style:      style,
 		WndProc:    wndProc,
 		Instance:   moduleHandle(),
 		Cursor:     loadCursor(idcArrow),
@@ -366,4 +384,25 @@ func activateWindow(h hwnd) {
 	}
 	procSetForegroundWindow.Call(h)
 	procBringWindowToTop.Call(h)
+}
+
+// screenSize is the primary display size in physical pixels.
+func screenSize() (int32, int32) {
+	w, _, _ := procGetSystemMetrics.Call(0) // SM_CXSCREEN
+	h, _, _ := procGetSystemMetrics.Call(1) // SM_CYSCREEN
+	if w == 0 || h == 0 {
+		return 1920, 1080
+	}
+	return int32(w), int32(h)
+}
+
+func tickMs() int64 {
+	r, _, _ := procGetTickCount64.Call()
+	return int64(r)
+}
+
+func cursorPos() point {
+	var pt point
+	procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
+	return pt
 }

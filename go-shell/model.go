@@ -225,3 +225,49 @@ func IsUWPFrame(exePath string) bool {
 	return strings.EqualFold(filepath.Base(strings.ReplaceAll(exePath, `\`, "/")),
 		"ApplicationFrameHost.exe")
 }
+
+// ---- Dock auto-hide + sizing (portable) ----
+
+// DockHideDelayMs is how long the Dock stays up after the mouse leaves
+// before it slides away.
+const DockHideDelayMs = 800
+
+// DockVisibilityInput is everything the auto-hide decision needs; the
+// Windows side supplies cursor/fullscreen facts, policy stays testable.
+type DockVisibilityInput struct {
+	AutoHideEnabled   bool
+	MouseInDock       bool // cursor over the Dock (or its hidden strip)
+	MouseAtBottomEdge bool // cursor pushed against the bottom screen edge
+	Fullscreen        bool // a fullscreen app is in the foreground
+	MenuOpen          bool // tray/context menu is open
+	MsSinceMouseLeft  int64
+}
+
+// DockShouldShow decides whether the Dock is (still) shown. Fullscreen
+// always hides it; with auto-hide off it always shows; otherwise it
+// shows while hovered / edge-touched / menu-open and for DockHideDelayMs
+// after the mouse leaves.
+func DockShouldShow(in DockVisibilityInput) bool {
+	if in.Fullscreen {
+		return false
+	}
+	if !in.AutoHideEnabled || in.MenuOpen || in.MouseInDock || in.MouseAtBottomEdge {
+		return true
+	}
+	return in.MsSinceMouseLeft < DockHideDelayMs
+}
+
+// DockIconSize is the compact icon size, with restrained hover growth:
+// hovered 44, neighbours 40, the rest 38.
+func DockIconSize(index, hoverIndex int) int32 {
+	switch {
+	case hoverIndex < 0:
+		return 38
+	case index == hoverIndex:
+		return 44
+	case index == hoverIndex-1 || index == hoverIndex+1:
+		return 40
+	default:
+		return 38
+	}
+}

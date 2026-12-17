@@ -8,19 +8,45 @@ import (
 
 // Settings persisted to %APPDATA%/DeskBrain/settings.json (Go shell).
 // Kept deliberately small for the first runnable shell.
+type FencePos struct {
+	X int32 `json:"x"`
+	Y int32 `json:"y"`
+}
+
 type Settings struct {
-	Autostart   bool     `json:"autostart"`
-	DockEnabled bool     `json:"dockEnabled"`
-	TaskbarMode string   `json:"taskbarMode"` // see ParseTaskbarMode; never "fully-hidden"
-	PinnedApps  []string `json:"pinnedApps"`
+	Autostart   bool `json:"autostart"`
+	DockEnabled bool `json:"dockEnabled"`
+	// Pointer so an old settings file without the field gets the new
+	// default (auto-hide ON) instead of bool's zero value.
+	DockAutoHide *bool    `json:"dockAutoHide,omitempty"`
+	TaskbarMode  string   `json:"taskbarMode"` // see ParseTaskbarMode; never "fully-hidden"
+	PinnedApps   []string `json:"pinnedApps"`
+	// Desktop organizer. Both default false: first run never hides icons
+	// unasked; the tray menu / Ctrl+Alt+H toggles them.
+	OrganizerEnabled   bool                `json:"organizerEnabled"`
+	DesktopIconsHidden bool                `json:"desktopIconsHidden"`
+	FencePositions     map[string]FencePos `json:"fencePositions"`
+	FenceCollapsed     map[string]bool     `json:"fenceCollapsed"`
+}
+
+func boolPtr(b bool) *bool { return &b }
+
+// DockAutoHideEnabled reports whether the Dock auto-hides. Default ON:
+// the Dock slides away when the mouse leaves and reappears at the
+// bottom screen edge, so it never sits over the user's content.
+func (s Settings) DockAutoHideEnabled() bool {
+	return s.DockAutoHide == nil || *s.DockAutoHide
 }
 
 func DefaultSettings() Settings {
 	return Settings{
-		Autostart:   false,
-		DockEnabled: true,
-		TaskbarMode: TaskbarAlwaysVisible.String(),
-		PinnedApps:  []string{},
+		Autostart:      false,
+		DockEnabled:    true,
+		DockAutoHide:   boolPtr(true),
+		TaskbarMode:    TaskbarAlwaysVisible.String(),
+		PinnedApps:     []string{},
+		FencePositions: map[string]FencePos{},
+		FenceCollapsed: map[string]bool{},
 	}
 }
 
@@ -33,8 +59,17 @@ func (s Settings) Normalized() Settings {
 		mode = TaskbarAlwaysVisible
 	}
 	s.TaskbarMode = mode.String()
+	if s.DockAutoHide == nil {
+		s.DockAutoHide = boolPtr(true)
+	}
 	if s.PinnedApps == nil {
 		s.PinnedApps = []string{}
+	}
+	if s.FencePositions == nil {
+		s.FencePositions = map[string]FencePos{}
+	}
+	if s.FenceCollapsed == nil {
+		s.FenceCollapsed = map[string]bool{}
 	}
 	return s
 }
