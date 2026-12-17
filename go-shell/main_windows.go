@@ -17,6 +17,7 @@ const (
 	hotkeyHideIcons = 3 // Ctrl+Alt+H
 	hotkeyWallpaper = 4 // Ctrl+Alt+W
 	hotkeyQuit      = 5 // Ctrl+Alt+Q
+	hotkeySettings  = 6 // Ctrl+Alt+S
 	timerRefresh    = 1
 	timerDock       = 2 // 100ms: Dock auto-hide polling/animation
 
@@ -30,6 +31,7 @@ const (
 	menuTaskbarAutoHide  = 1008
 	menuNextWallpaper    = 1009
 	menuRestoreWallpaper = 1010
+	menuSettings         = 1011
 	menuWallpaperBase    = 1100 // + style index
 )
 
@@ -38,18 +40,20 @@ type app struct {
 	settingsPath string
 	exePath      string
 
-	mainWnd     hwnd // hidden: tray + hotkeys + timer
-	dockWnd     hwnd
-	launchWnd   hwnd
-	trayAdded   bool
-	trayIcon    uintptr // self-drawn bright icon (stock one was invisible in overflow)
-	origAppBar  uintptr // taskbar state at startup, restored on exit
-	rescued     bool
-	dockItems   []DockItem
-	dockWindows map[string]hwnd // item key -> representative window
-	iconCache   map[string]uintptr
-	hoverIndex  int
-	launchShown bool
+	mainWnd       hwnd // hidden: tray + hotkeys + timer
+	dockWnd       hwnd
+	launchWnd     hwnd
+	settingsWnd   hwnd
+	settingsHover int
+	trayAdded     bool
+	trayIcon      uintptr // self-drawn bright icon (stock one was invisible in overflow)
+	origAppBar    uintptr // taskbar state at startup, restored on exit
+	rescued       bool
+	dockItems     []DockItem
+	dockWindows   map[string]hwnd // item key -> representative window
+	iconCache     map[string]uintptr
+	hoverIndex    int
+	launchShown   bool
 
 	// Dock auto-hide state.
 	dockReveal       float64 // 1 = fully shown, 0 = hidden strip only
@@ -129,6 +133,7 @@ func main() {
 	procRegisterHotKey.Call(a.mainWnd, hotkeyHideIcons, modControl|modAlt|modNoRepeat, 'H')
 	procRegisterHotKey.Call(a.mainWnd, hotkeyWallpaper, modControl|modAlt|modNoRepeat, 'W')
 	procRegisterHotKey.Call(a.mainWnd, hotkeyQuit, modControl|modAlt|modNoRepeat, 'Q')
+	procRegisterHotKey.Call(a.mainWnd, hotkeySettings, modControl|modAlt|modNoRepeat, 'S')
 	procSetTimer.Call(a.mainWnd, timerRefresh, 1000, 0)
 	procSetTimer.Call(a.mainWnd, timerDock, 100, 0)
 	a.dockLastInsideMs = tickMs()
@@ -171,6 +176,7 @@ func (a *app) shutdown() {
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyHideIcons)
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyWallpaper)
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyQuit)
+	procUnregisterHotKey.Call(a.mainWnd, hotkeySettings)
 	a.destroyFences()
 	// Never leave the desktop icons hidden after we exit.
 	setDesktopIconsVisible(true)
@@ -182,6 +188,10 @@ func (a *app) shutdown() {
 	if a.launchWnd != 0 {
 		procDestroyWindow.Call(a.launchWnd)
 		a.launchWnd = 0
+	}
+	if a.settingsWnd != 0 {
+		procDestroyWindow.Call(a.settingsWnd)
+		a.settingsWnd = 0
 	}
 	a.removeTray()
 	if a.trayIcon != 0 {
@@ -201,6 +211,8 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		return dockWndProc(h, message, wParam, lParam)
 	case h == a.launchWnd:
 		return launchpadWndProc(h, message, wParam, lParam)
+	case a.settingsWnd != 0 && h == a.settingsWnd:
+		return settingsWndProc(h, message, wParam, lParam)
 	case a.fenceByWnd[h] != nil:
 		return fenceWndProc(h, message, wParam, lParam)
 	}
@@ -217,6 +229,8 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			a.nextWallpaper()
 		case hotkeyQuit:
 			a.quit()
+		case hotkeySettings:
+			a.openSettings()
 		}
 		return 0
 	case wmTimer:
@@ -229,6 +243,9 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 				a.refreshDock()
 			}
 			a.tickCount++
+			if a.settingsWnd != 0 && isVisible(a.settingsWnd) {
+				a.invalidateSettings() // keep switches in sync with tray/hotkeys
+			}
 			if a.tickCount%5 == 0 {
 				a.refreshOrganizer()
 			}
@@ -242,7 +259,7 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		case wmRButtonUp, wmLButtonUp:
 			a.showTrayMenu()
 		case wmLButtonDbl:
-			a.openUI()
+			a.openSettings()
 		}
 		return 0
 	case wmCommand:
@@ -252,6 +269,8 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			return 0
 		}
 		switch uint32(wParam & 0xFFFF) {
+		case menuSettings:
+			a.openSettings()
 		case menuOpenUI:
 			a.openUI()
 		case menuRescue:
@@ -296,22 +315,16 @@ func (a *app) rescueTaskbar() {
 }
 
 func (a *app) openUI() {
-	candidates := []string{
-		filepath.Join(filepath.Dir(a.exePath), "ui", "index.html"),
-		filepath.Join(filepath.Dir(a.exePath), "..", "ui", "index.html"),
-	}
-	if wd, err := os.Getwd(); err == nil {
-		candidates = append(candidates, filepath.Join(wd, "ui", "index.html"))
-	}
-	for _, c := range candidates {
-		if _, err := os.Stat(c); err == nil {
-			if shellOpen(c) {
-				return
-			}
-		}
+	// The UI is embedded in the exe; release it next to the settings file
+	// (%APPDATA%/DeskBrain/ui) and open it in the default browser. The exe
+	// works standalone wherever it sits — never ask the user to move files.
+	destDir := filepath.Join(filepath.Dir(a.settingsPath), "ui")
+	index, err := extractEmbeddedUI(destDir)
+	if err == nil && shellOpen(index) {
+		return
 	}
 	messageBox(a.mainWnd,
-		"没找到 ui/index.html。把 DeskBrain.exe 放到仓库根目录（与 ui 文件夹同级）再试。",
+		"界面没能打开，但 Dock 和托盘不受影响，可以稍后再试一次。",
 		"DeskBrain")
 }
 
@@ -435,7 +448,7 @@ func (a *app) trayData() notifyIconData {
 		Icon:            icon,
 	}
 	d.Size = uint32(unsafe.Sizeof(d))
-	copy(d.Tip[:], utf16Slice("DeskBrain（点我：换壁纸 / 退出）"))
+	copy(d.Tip[:], utf16Slice("DeskBrain（双击：设置）"))
 	return d
 }
 
@@ -495,7 +508,8 @@ func (a *app) showTrayMenu() {
 	appendItem := func(flags, id uintptr, text string) {
 		procAppendMenuW.Call(menu, flags, id, uintptr(unsafe.Pointer(utf16(text))))
 	}
-	appendItem(mfString, menuOpenUI, "打开 DeskBrain 界面")
+	appendItem(mfString|mfDefault, menuSettings, "设置 (Ctrl+Alt+S)")
+	appendItem(mfString, menuOpenUI, "界面预览")
 	appendItem(mfString, menuNextWallpaper, "换一张壁纸 (Ctrl+Alt+W)")
 	// Wallpaper style submenu; current style is check-marked.
 	if sub, _, _ := procCreatePopupMenu.Call(); sub != 0 {
