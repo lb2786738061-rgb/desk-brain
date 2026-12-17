@@ -176,6 +176,7 @@ func (a *app) refreshDock() {
 	if a.settings.DockOnlyEnabled() {
 		sig += "|dock-only"
 	}
+	sig += "|" + CurrentTheme().ID // repaint in new colours on theme change
 	if sig == a.dockSig {
 		return // nothing visible changed: don't repaint/move the window
 	}
@@ -203,14 +204,16 @@ func dockWidth(n int) int32 {
 	return int32(dockPadX*2 + n*dockSlot)
 }
 
-// Two fixed buttons sit after the app icons so wallpaper and exit are
-// findable without hunting the tray: [apps...] [壁纸] [退出].
-const dockExtraButtons = 2
+// Four fixed buttons sit after the app icons so start, recycle bin,
+// wallpaper and exit are findable without hunting the tray (the
+// taskbar — and its Start button — is hidden in Dock-only mode):
+// [apps...] [开始] [回收站] [壁纸] [退出].
+const dockExtraButtons = 4
 
 func (a *app) dockSlots() int { return len(a.dockItems) + dockExtraButtons }
 
-// dockItemAt returns a slot index: <len(dockItems) is an app,
-// len(dockItems) is the wallpaper button, +1 is the exit button.
+// dockItemAt returns a slot index: <len(dockItems) is an app, then
+// len(dockItems)+0 开始， +1 回收站， +2 壁纸， +3 退出.
 func (a *app) dockItemAt(x int32) int {
 	idx := int(x-dockPadX) / dockSlot
 	if x < dockPadX || idx < 0 || idx >= a.dockSlots() {
@@ -347,7 +350,7 @@ func (a *app) paintDock() {
 		// the Dock back.
 		a.paintLayered(w, dockStripH, x, anchorBottom-dockStripH, 100,
 			func(memDC hdc, pixels []uint32) {
-				brush, _, _ := procCreateSolidBrush.Call(rgb(120, 128, 150))
+				brush, _, _ := procCreateSolidBrush.Call(uintptr(CurrentTheme().Accent.ColorRef()))
 				r := rect{0, 0, w, dockStripH}
 				procFillRect.Call(memDC, uintptr(unsafe.Pointer(&r)), brush)
 				procDeleteObject.Call(brush)
@@ -367,9 +370,10 @@ func (a *app) paintDock() {
 	alphaScale := int(35 + 65*a.dockReveal)
 	hover := a.hoverIndex
 	a.paintLayered(w, h, x, y, alphaScale, func(memDC hdc, pixels []uint32) {
-		// Glass background.
-		bgBrush, _, _ := procCreateSolidBrush.Call(rgb(28, 30, 38))
-		borderPen, _, _ := procCreatePen.Call(0, 1, rgb(95, 100, 118))
+		// Glass background in the current theme's colours.
+		th := CurrentTheme()
+		bgBrush, _, _ := procCreateSolidBrush.Call(uintptr(th.DockBackground.ColorRef()))
+		borderPen, _, _ := procCreatePen.Call(0, 1, uintptr(th.Border.ColorRef()))
 		oldBrush, _, _ := procSelectObject.Call(memDC, bgBrush)
 		oldPen, _, _ := procSelectObject.Call(memDC, borderPen)
 		procRoundRect.Call(memDC, 0, dockLabelH, uintptr(w), uintptr(h), 16, 16)
@@ -379,7 +383,7 @@ func (a *app) paintDock() {
 		procDeleteObject.Call(borderPen)
 		for i, px := range pixels {
 			if px&0x00FFFFFF != 0 {
-				pixels[i] = px | 205<<24
+				pixels[i] = px | uint32(th.DockBackground.A)<<24
 			}
 		}
 
@@ -390,6 +394,10 @@ func (a *app) paintDock() {
 			case hover < n:
 				label = a.dockItems[hover].Title
 			case hover == n:
+				label = "开始"
+			case hover == n+1:
+				label = "回收站"
+			case hover == n+2:
 				label = "换一张壁纸"
 			default:
 				label = "退出 DeskBrain"
@@ -398,7 +406,7 @@ func (a *app) paintDock() {
 			if len(title) > 28 {
 				title = append(title[:28], '…')
 			}
-			a.drawText(memDC, string(title), rect{4, 1, w - 4, dockLabelH}, 12, rgb(235, 238, 245))
+			a.drawText(memDC, string(title), rect{4, 1, w - 4, dockLabelH}, 12, uintptr(th.Text.ColorRef()))
 		}
 
 		centerY := int32(dockLabelH + 24)
@@ -416,9 +424,9 @@ func (a *app) paintDock() {
 			if item.Running {
 				cx := slotX + dockSlot/2
 				cy := int32(dockLabelH + dockHeight - 6)
-				dotColor := rgb(200, 205, 215)
+				dotColor := uintptr(th.TextDim.ColorRef())
 				if item.Foreground {
-					dotColor = rgb(80, 220, 140)
+					dotColor = uintptr(th.Accent.ColorRef())
 				}
 				brush, _, _ := procCreateSolidBrush.Call(dotColor)
 				pen, _, _ := procCreatePen.Call(0, 1, dotColor)
@@ -433,9 +441,9 @@ func (a *app) paintDock() {
 			}
 		}
 
-		// Separator, then the fixed [壁纸] [退出] buttons.
+		// Separator, then the fixed [开始] [回收站] [壁纸] [退出] buttons.
 		sepX := int32(dockPadX + n*dockSlot)
-		sepPen, _, _ := procCreatePen.Call(0, 1, rgb(95, 100, 118))
+		sepPen, _, _ := procCreatePen.Call(0, 1, uintptr(th.Border.ColorRef()))
 		op, _, _ := procSelectObject.Call(memDC, sepPen)
 		procMoveToEx.Call(memDC, uintptr(sepX), uintptr(dockLabelH+10), 0)
 		procLineTo.Call(memDC, uintptr(sepX), uintptr(dockLabelH+dockHeight-10))
@@ -447,13 +455,89 @@ func (a *app) paintDock() {
 			slotX := int32(dockPadX + slot*dockSlot)
 			iconX := slotX + (dockSlot-size)/2
 			iconY := centerY - size/2
-			if b == 0 {
+			switch b {
+			case 0:
+				a.drawStartButton(memDC, iconX, iconY, size)
+			case 1:
+				a.drawRecycleButton(memDC, iconX, iconY, size)
+			case 2:
 				a.drawWallpaperButton(memDC, iconX, iconY, size)
-			} else {
+			default:
 				a.drawExitButton(memDC, iconX, iconY, size)
 			}
 		}
 	})
+}
+
+// drawStartButton: accent rounded tile with a white four-pane
+// window glyph (the Windows Start mark, drawn not copied).
+func (a *app) drawStartButton(dc hdc, x, y, size int32) {
+	accent := uintptr(CurrentTheme().Accent.ColorRef())
+	brush, _, _ := procCreateSolidBrush.Call(accent)
+	pen, _, _ := procCreatePen.Call(0, 1, accent)
+	ob, _, _ := procSelectObject.Call(dc, brush)
+	op, _, _ := procSelectObject.Call(dc, pen)
+	procRoundRect.Call(dc, uintptr(x), uintptr(y),
+		uintptr(x+size), uintptr(y+size), 10, 10)
+	white, _, _ := procCreateSolidBrush.Call(rgb(255, 255, 255))
+	procSelectObject.Call(dc, white)
+	pane := size / 4
+	gap := size / 12
+	if gap < 2 {
+		gap = 2
+	}
+	x0 := x + (size-pane*2-gap)/2
+	y0 := y + (size-pane*2-gap)/2
+	for row := int32(0); row < 2; row++ {
+		for col := int32(0); col < 2; col++ {
+			px := x0 + col*(pane+gap)
+			py := y0 + row*(pane+gap)
+			r := rect{px, py, px + pane, py + pane}
+			procFillRect.Call(dc, uintptr(unsafe.Pointer(&r)), white)
+		}
+	}
+	procSelectObject.Call(dc, ob)
+	procSelectObject.Call(dc, op)
+	procDeleteObject.Call(brush)
+	procDeleteObject.Call(pen)
+	procDeleteObject.Call(white)
+}
+
+// drawRecycleButton: green rounded tile with a white bin glyph
+// (lid, tapered body, vertical ribs).
+func (a *app) drawRecycleButton(dc hdc, x, y, size int32) {
+	brush, _, _ := procCreateSolidBrush.Call(rgb(39, 150, 96))
+	pen, _, _ := procCreatePen.Call(0, 1, rgb(39, 150, 96))
+	ob, _, _ := procSelectObject.Call(dc, brush)
+	op, _, _ := procSelectObject.Call(dc, pen)
+	procRoundRect.Call(dc, uintptr(x), uintptr(y),
+		uintptr(x+size), uintptr(y+size), 10, 10)
+	white, _, _ := procCreateSolidBrush.Call(rgb(255, 255, 255))
+	procSelectObject.Call(dc, white)
+	// Lid + handle.
+	lid := rect{x + size/5, y + size/4, x + size*4/5, y + size/4 + 3}
+	procFillRect.Call(dc, uintptr(unsafe.Pointer(&lid)), white)
+	handle := rect{x + size*2/5, y + size/6, x + size*3/5, y + size/4}
+	procFillRect.Call(dc, uintptr(unsafe.Pointer(&handle)), white)
+	// Body outline + ribs.
+	ribPen, _, _ := procCreatePen.Call(0, 3, rgb(255, 255, 255))
+	procSelectObject.Call(dc, ribPen)
+	top := y + size/3
+	bottom := y + size*5/6
+	procMoveToEx.Call(dc, uintptr(x+size/4), uintptr(top), 0)
+	procLineTo.Call(dc, uintptr(x+size/3), uintptr(bottom))
+	procLineTo.Call(dc, uintptr(x+size*2/3), uintptr(bottom))
+	procLineTo.Call(dc, uintptr(x+size*3/4), uintptr(top))
+	procMoveToEx.Call(dc, uintptr(x+size*5/12), uintptr(top+3), 0)
+	procLineTo.Call(dc, uintptr(x+size*5/12), uintptr(bottom-3))
+	procMoveToEx.Call(dc, uintptr(x+size*7/12), uintptr(top+3), 0)
+	procLineTo.Call(dc, uintptr(x+size*7/12), uintptr(bottom-3))
+	procSelectObject.Call(dc, ob)
+	procSelectObject.Call(dc, op)
+	procDeleteObject.Call(brush)
+	procDeleteObject.Call(pen)
+	procDeleteObject.Call(white)
+	procDeleteObject.Call(ribPen)
 }
 
 // drawWallpaperButton: teal rounded tile, sun + mountain glyph.
@@ -596,11 +680,17 @@ func dockWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		}
 		x := int32(int16(lParam & 0xFFFF))
 		idx := a.dockItemAt(x)
-		if idx == len(a.dockItems) {
+		switch idx {
+		case len(a.dockItems):
+			openStartMenu() // Dock start button (Win key)
+			return 0
+		case len(a.dockItems) + 1:
+			openRecycleBin()
+			return 0
+		case len(a.dockItems) + 2:
 			a.nextWallpaper() // Dock wallpaper button
 			return 0
-		}
-		if idx == len(a.dockItems)+1 {
+		case len(a.dockItems) + 3:
 			a.quit() // Dock power button
 			return 0
 		}

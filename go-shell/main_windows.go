@@ -34,7 +34,11 @@ const (
 	menuNextWallpaper    = 1009
 	menuRestoreWallpaper = 1010
 	menuSettings         = 1011
+	menuLaunchpad        = 1012
+	menuIsland           = 1013
 	menuWallpaperBase    = 1100 // + style index
+	menuDynWallBase      = 1200 // + scene index
+	menuDynWallOff       = 1210
 )
 
 type app struct {
@@ -71,6 +75,10 @@ type app struct {
 	dockRect         rect
 	dockStripRect    rect
 	menuOpen         bool
+
+	settingsScroll int32  // settings window scroll offset (px)
+	activeProfile  string // last applied profile id (this session)
+	backupImported bool   // imported backup on disk: don't overwrite on exit
 
 	wallpaperBusy int32 // atomic: a wallpaper PNG is being generated
 	fences        []*fence
@@ -172,6 +180,11 @@ func main() {
 	}
 	a.applyDesktopVisibility()
 
+	// Desktop widgets + Dynamic Island, then resume last session's
+	// dynamic wallpaper scene if one was left on.
+	InitWidgets()
+	a.restoreDynWallOnStartup()
+
 	var m msg
 	for {
 		r, _, _ := procGetMessageW.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
@@ -200,6 +213,10 @@ func (a *app) shutdown() {
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyWallpaper)
 	procUnregisterHotKey.Call(a.mainWnd, hotkeyQuit)
 	procUnregisterHotKey.Call(a.mainWnd, hotkeySettings)
+	// Stop the dynamic wallpaper and widgets before any window is
+	// destroyed; the remembered scene survives for next launch.
+	a.stopDynWallForShutdown()
+	ShutdownWidgets()
 	a.destroyFences()
 	// Never leave the desktop icons hidden after we exit.
 	setDesktopIconsVisible(true)
@@ -224,7 +241,9 @@ func (a *app) shutdown() {
 	// Restore taskbar + work area to how we found them; never leave
 	// the taskbar hidden after we exit.
 	a.restoreTaskbar(true, false)
-	_ = SaveSettings(a.settingsPath, a.settings)
+	if !a.backupImported {
+		_ = SaveSettings(a.settingsPath, a.settings)
+	}
 }
 
 func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
@@ -317,9 +336,21 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			a.applyWallpaperStyle(int(id - menuWallpaperBase))
 			return 0
 		}
+		if id := uint32(wParam & 0xFFFF); id >= menuDynWallBase &&
+			id < menuDynWallBase+uint32(len(DynSceneList())) {
+			a.startDynWallScene(DynSceneList()[id-menuDynWallBase].ID)
+			return 0
+		}
 		switch uint32(wParam & 0xFFFF) {
 		case menuSettings:
 			a.openSettings()
+		case menuLaunchpad:
+			a.toggleLaunchpad()
+		case menuIsland:
+			ToggleIsland()
+			a.invalidateSettings()
+		case menuDynWallOff:
+			a.stopDynWall()
 		case menuOpenUI:
 			a.openUI()
 		case menuRescue:
@@ -380,10 +411,20 @@ func (a *app) rescueTaskbar() {
 // (tray/hotkey) instead of invalidating every second.
 func (a *app) settingsSignature() string {
 	s := a.settings
-	return fmt.Sprintf("%t|%t|%t|%t|%t|%t|%s",
+	widgets := ""
+	for _, id := range DesktopWidgetIDs() {
+		if WidgetEnabled(id) {
+			widgets += "1"
+		} else {
+			widgets += "0"
+		}
+	}
+	return fmt.Sprintf("%t|%t|%t|%t|%t|%t|%s|%s|%t|%s|%s|%s",
 		s.OrganizerEnabled, s.DesktopIconsHidden,
 		s.DockAutoHideEnabled(), s.DockOnlyEnabled(),
-		s.Autostart, a.taskbarHiddenByUs, s.WallpaperStyle)
+		s.Autostart, a.taskbarHiddenByUs, s.WallpaperStyle,
+		CurrentTheme().ID, IslandEnabled(), widgets,
+		DynWallRunning(), a.activeProfile)
 }
 
 func (a *app) openUI() {
@@ -520,7 +561,7 @@ func (a *app) trayData() notifyIconData {
 		Icon:            icon,
 	}
 	d.Size = uint32(unsafe.Sizeof(d))
-	copy(d.Tip[:], utf16Slice("DeskBrain（双击：设置）"))
+	copy(d.Tip[:], utf16Slice("DeskBrain v"+appVersion+"（双击：设置）"))
 	return d
 }
 
@@ -581,6 +622,12 @@ func (a *app) showTrayMenu() {
 		procAppendMenuW.Call(menu, flags, id, uintptr(unsafe.Pointer(utf16(text))))
 	}
 	appendItem(mfString|mfDefault, menuSettings, "设置 (Ctrl+Alt+S)")
+	appendItem(mfString, menuLaunchpad, "启动台 (Ctrl+Alt+L)")
+	islandFlags := uintptr(mfString)
+	if IslandEnabled() {
+		islandFlags |= mfChecked
+	}
+	appendItem(islandFlags, menuIsland, "灵动岛")
 	appendItem(mfString, menuOpenUI, "界面预览")
 	appendItem(mfString, menuNextWallpaper, "换一张壁纸 (Ctrl+Alt+W)")
 	// Wallpaper style submenu; current style is check-marked.
@@ -599,6 +646,26 @@ func (a *app) showTrayMenu() {
 			uintptr(unsafe.Pointer(utf16("恢复原壁纸"))))
 		appendItem(mfPopup, sub, "壁纸风格")
 		// Submenu ownership passes to the parent menu on destroy.
+	}
+	// Dynamic wallpaper submenu; running scene (or 关闭） checked.
+	if sub, _, _ := procCreatePopupMenu.Call(); sub != 0 {
+		running := DynWallRunning()
+		for i, sc := range DynSceneList() {
+			flags := uintptr(mfString)
+			if sc.ID == running {
+				flags |= mfChecked
+			}
+			procAppendMenuW.Call(sub, flags, uintptr(menuDynWallBase+i),
+				uintptr(unsafe.Pointer(utf16(sc.Name))))
+		}
+		procAppendMenuW.Call(sub, mfSeparator, 0, 0)
+		offFlags := uintptr(mfString)
+		if running == "" {
+			offFlags |= mfChecked
+		}
+		procAppendMenuW.Call(sub, offFlags, menuDynWallOff,
+			uintptr(unsafe.Pointer(utf16("关闭"))))
+		appendItem(mfPopup, sub, "动态壁纸")
 	}
 	appendItem(mfString, menuRescue, "找回任务栏 (Ctrl+Alt+T)")
 	orgFlags := uintptr(mfString)
