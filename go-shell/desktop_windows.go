@@ -60,7 +60,7 @@ func listViewUnder(parent hwnd) hwnd {
 }
 
 func setDesktopIconsVisible(visible bool) {
-	if lv := desktopListView(); lv != 0 {
+	if lv := desktopListView(); lv != 0 && isVisible(lv) != visible {
 		if visible {
 			showWindow(lv, swShow)
 		} else {
@@ -154,10 +154,12 @@ func scanDesktop() ([]DesktopEntry, string) {
 				Name: name, Display: DisplayName(name), Path: path,
 				IsDir: it.IsDir(), GroupID: FenceGroupFor(cat).ID,
 			})
+			// Identity only (path + dir flag): including mtime/size
+			// rebuilt every fence (destroy+create) whenever a desktop
+			// file was being written, flickering the organizer.
 			sig.WriteString(path)
-			if info, err := it.Info(); err == nil {
-				sig.WriteString(strconv.FormatInt(info.ModTime().Unix(), 10))
-				sig.WriteString(strconv.FormatInt(info.Size(), 10))
+			if it.IsDir() {
+				sig.WriteByte('/')
 			}
 			sig.WriteByte('\n')
 		}
@@ -539,12 +541,19 @@ func fenceWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		return 0
 	case wmMouseWheel:
 		delta := int32(int16((wParam >> 16) & 0xFFFF))
-		if delta < 0 {
+		before := f.scroll
+		maxScroll := f.rows() - f.visibleRows()
+		if maxScroll < 0 {
+			maxScroll = 0
+		}
+		if delta < 0 && f.scroll < maxScroll {
 			f.scroll++
 		} else if delta > 0 && f.scroll > 0 {
 			f.scroll--
 		}
-		a.paintFence(f)
+		if f.scroll != before {
+			a.paintFence(f)
+		}
 		return 0
 	case wmMouseLeave:
 		if f.hover != -1 {

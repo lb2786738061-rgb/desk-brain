@@ -5,6 +5,7 @@ package main
 import (
 	"hash/fnv"
 	"os"
+	"strconv"
 	"strings"
 	"syscall"
 	"unsafe"
@@ -124,7 +125,10 @@ func uwpChildInfo(frame hwnd) (string, string) {
 	return childState.exePath, childState.title
 }
 
-// refreshDock re-enumerates running apps and repaints. Called every second.
+// refreshDock re-enumerates running apps every second, but repaints
+// only when what would be painted actually changed (items or anchor
+// geometry). Repainting the layered window every second regardless
+// was needless churn next to the work-area broadcast jitter.
 func (a *app) refreshDock() {
 	if a.dockWnd == 0 {
 		return
@@ -163,6 +167,19 @@ func (a *app) refreshDock() {
 	}
 	a.dockItems = MergeDockItems(a.settings.PinnedApps, running)
 	a.dockWindows = rep
+	wa := workArea()
+	sw, sh := screenSize()
+	sig := DockItemsSignature(a.dockItems) + "|" +
+		strconv.Itoa(int(wa.Left)) + "," + strconv.Itoa(int(wa.Bottom)) + "," +
+		strconv.Itoa(int(wa.W())) + "|" + strconv.Itoa(int(sw)) + "x" +
+		strconv.Itoa(int(sh))
+	if a.settings.DockOnlyEnabled() {
+		sig += "|dock-only"
+	}
+	if sig == a.dockSig {
+		return // nothing visible changed: don't repaint/move the window
+	}
+	a.dockSig = sig
 	a.paintDock()
 }
 

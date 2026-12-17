@@ -3,6 +3,7 @@ package main
 import (
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -297,4 +298,35 @@ func DockIconSize(index, hoverIndex int) int32 {
 	default:
 		return 38
 	}
+}
+
+// Equal reports whether two work areas are identical. Used to make
+// SPI_SETWORKAREA a no-op when nothing would change: every real call
+// broadcasts WM_SETTINGCHANGE and makes maximized windows re-layout,
+// so repeating it on a timer visibly jitters the whole screen.
+func (w WorkAreaRect) Equal(o WorkAreaRect) bool { return w == o }
+
+// DockItemsSignature fingerprints everything the Dock paints from the
+// item list. The 1s refresh compares it and skips repainting (and the
+// layered-window move that comes with it) when nothing changed.
+func DockItemsSignature(items []DockItem) string {
+	var b strings.Builder
+	for _, it := range items {
+		b.WriteString(it.Key)
+		b.WriteByte(0)
+		b.WriteString(it.Title)
+		b.WriteByte(0)
+		b.WriteString(it.ExePath)
+		b.WriteByte(0)
+		for _, f := range []bool{it.Pinned, it.Running, it.Minimized, it.Foreground} {
+			if f {
+				b.WriteByte('1')
+			} else {
+				b.WriteByte('0')
+			}
+		}
+		b.WriteString(strconv.Itoa(it.WindowCount))
+		b.WriteByte('\n')
+	}
+	return b.String()
 }

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"unsafe"
@@ -20,6 +21,7 @@ const (
 	hotkeySettings  = 6 // Ctrl+Alt+S
 	timerRefresh    = 1
 	timerDock       = 2 // 100ms: Dock auto-hide polling/animation
+	timerDisplay    = 3 // one-shot, debounced WM_DISPLAYCHANGE settle
 
 	menuOpenUI           = 1001
 	menuRescue           = 1002
@@ -51,7 +53,11 @@ type app struct {
 	origWorkArea      WorkAreaRect
 	recoveryPath      string // crash-recovery record next to settings.json
 	taskbarHiddenByUs bool
+	taskbarCreatedMsg uint32 // registered "TaskbarCreated" (Explorer restart)
 	rescued           bool
+	dockSig           string // last painted Dock signature (skip repaint if same)
+	settingsSig       string // last settings-window state (skip repaint if same)
+	dockEdgeTicks     int    // consecutive 100ms polls at the bottom edge
 	dockItems         []DockItem
 	dockWindows       map[string]hwnd // item key -> representative window
 	iconCache         map[string]uintptr
@@ -131,6 +137,13 @@ func main() {
 	// Remember the pre-DeskBrain wallpaper once, before anything
 	// changes it, so 「恢复原壁纸」 always works. We never change the
 	// wallpaper at startup ourselves.
+	// Explorer restart broadcasts this; it is the ONLY re-apply trigger
+	// for Dock-only (no polling — polling fought Explorer and jittered).
+	if r, _, _ := procRegisterWindowMessageW.Call(
+		uintptr(unsafe.Pointer(utf16("TaskbarCreated")))); r != 0 {
+		a.taskbarCreatedMsg = uint32(r)
+	}
+
 	a.recordOriginalWallpaper()
 
 	a.addTray()
@@ -210,7 +223,7 @@ func (a *app) shutdown() {
 	}
 	// Restore taskbar + work area to how we found them; never leave
 	// the taskbar hidden after we exit.
-	a.restoreTaskbar(true)
+	a.restoreTaskbar(true, false)
 	_ = SaveSettings(a.settingsPath, a.settings)
 }
 
@@ -225,6 +238,16 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		return settingsWndProc(h, message, wParam, lParam)
 	case a.fenceByWnd[h] != nil:
 		return fenceWndProc(h, message, wParam, lParam)
+	}
+	if a.taskbarCreatedMsg != 0 && message == a.taskbarCreatedMsg {
+		// Explorer restarted: tray icon is gone, taskbar is back.
+		// Re-add tray and re-apply Dock-only exactly once.
+		a.trayAdded = false
+		a.addTray()
+		a.reapplyDockOnlyOnce()
+		a.dockSig = "" // force one Dock repaint at the (possibly new) anchor
+		a.refreshDock()
+		return 0
 	}
 	switch message {
 	case wmHotKey:
@@ -248,17 +271,32 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 			a.updateDockVisibility()
 			return 0
 		}
-		if wParam == timerRefresh {
-			a.enforceDockOnly()
+		if wParam == timerDisplay {
+			// Display change settled (debounced): one guarded re-apply.
+			procKillTimer.Call(a.mainWnd, timerDisplay)
+			a.reapplyDockOnlyOnce()
+			a.dockSig = ""
 			if a.settings.DockEnabled {
 				a.refreshDock()
 			}
+			return 0
+		}
+		if wParam == timerRefresh {
+			// NOTE: no taskbar/work-area enforcement here. The old 1s
+			// re-hide + SPI_SETWORKAREA broadcast fought Explorer and
+			// jittered the whole screen; Dock-only is applied once.
+			if a.settings.DockEnabled {
+				a.refreshDock() // repaint only if the signature changed
+			}
 			a.tickCount++
 			if a.settingsWnd != 0 && isVisible(a.settingsWnd) {
-				a.invalidateSettings() // keep switches in sync with tray/hotkeys
+				if sig := a.settingsSignature(); sig != a.settingsSig {
+					a.settingsSig = sig
+					a.invalidateSettings() // sync switches, only on change
+				}
 			}
 			if a.tickCount%5 == 0 {
-				a.refreshOrganizer()
+				a.refreshOrganizer() // rebuild only if desktop identity changed
 			}
 		}
 		return 0
@@ -305,14 +343,14 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 		}
 		return 0
 	case wmDisplayChg:
-		a.enforceDockOnly()
-		if a.dockWnd != 0 {
-			a.refreshDock()
-		}
+		// A display change fires a burst of these; settle for 600ms,
+		// then re-apply once (guarded no-ops if nothing actually moved).
+		procKillTimer.Call(a.mainWnd, timerDisplay)
+		procSetTimer.Call(a.mainWnd, timerDisplay, 600, 0)
 		return 0
 	case wmEndSession:
 		// Logging off / shutting down: put the taskbar back now.
-		a.restoreTaskbar(true)
+		a.restoreTaskbar(true, false)
 		return 0
 	case wmDestroy:
 		procPostQuitMessage.Call(0)
@@ -328,13 +366,24 @@ func mainWndProc(h hwnd, message uint32, wParam, lParam uintptr) uintptr {
 func (a *app) rescueTaskbar() {
 	off := false
 	a.settings.DockOnly = &off
-	a.restoreTaskbar(false)
+	a.restoreTaskbar(false, true) // explicit rescue: always act
 	a.rescued = true
 	_ = SaveSettings(a.settingsPath, a.settings)
 	a.dockReveal = 1
 	a.dockLastInsideMs = tickMs()
 	a.refreshDock()
 	a.invalidateSettings()
+}
+
+// settingsSignature fingerprints what the settings window paints, so
+// the 1s sync tick repaints only when a switch actually changed
+// (tray/hotkey) instead of invalidating every second.
+func (a *app) settingsSignature() string {
+	s := a.settings
+	return fmt.Sprintf("%t|%t|%t|%t|%t|%t|%s",
+		s.OrganizerEnabled, s.DesktopIconsHidden,
+		s.DockAutoHideEnabled(), s.DockOnlyEnabled(),
+		s.Autostart, a.taskbarHiddenByUs, s.WallpaperStyle)
 }
 
 func (a *app) openUI() {
@@ -634,6 +683,18 @@ func (a *app) updateDockVisibility() {
 	mouseIn := pointIn(pt, a.dockRect, 8) || pointIn(pt, a.dockStripRect, 6)
 	atEdge := pt.Y >= sh-2 ||
 		(pt.Y >= wa.Bottom-2 && pt.X >= a.dockRect.Left-24 && pt.X <= a.dockRect.Right+24)
+	// Debounce the bottom-edge reveal: require the cursor to sit on
+	// the edge for two consecutive 100ms polls before it counts, so a
+	// cursor skimming/jittering along the edge can't flap the Dock
+	// in and out. Hovering the Dock/strip itself stays instant.
+	if atEdge && !mouseIn {
+		a.dockEdgeTicks++
+		if a.dockEdgeTicks < 2 {
+			atEdge = false
+		}
+	} else {
+		a.dockEdgeTicks = 0
+	}
 	now := tickMs()
 	if mouseIn || atEdge {
 		a.dockLastInsideMs = now

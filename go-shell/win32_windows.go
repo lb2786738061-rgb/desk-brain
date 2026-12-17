@@ -48,6 +48,7 @@ var (
 	procFindWindowW               = user32.NewProc("FindWindowW")
 	procFindWindowExW             = user32.NewProc("FindWindowExW")
 	procRegisterHotKey            = user32.NewProc("RegisterHotKey")
+	procRegisterWindowMessageW    = user32.NewProc("RegisterWindowMessageW")
 	procUnregisterHotKey          = user32.NewProc("UnregisterHotKey")
 	procSetTimer                  = user32.NewProc("SetTimer")
 	procKillTimer                 = user32.NewProc("KillTimer")

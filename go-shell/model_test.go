@@ -241,3 +241,33 @@ func TestDockAutoHideDefaultsOn(t *testing.T) {
 		t.Fatal("explicit off must be respected")
 	}
 }
+
+func TestWorkAreaEqual(t *testing.T) {
+	a := DockWorkArea(1920, 1080, 60)
+	if !a.Equal(WorkAreaRect{0, 0, 1920, 1020}) {
+		t.Fatal("identical work areas must compare equal (no re-broadcast)")
+	}
+	if a.Equal(DockWorkArea(1920, 1080, 0)) {
+		t.Fatal("different work areas must not compare equal")
+	}
+}
+
+func TestDockItemsSignatureStableAndSensitive(t *testing.T) {
+	items := []DockItem{
+		{Key: "a", Title: "A", ExePath: `C:\a.exe`, Running: true, Foreground: true, WindowCount: 1},
+		{Key: "b", Title: "B", ExePath: `C:\b.exe`, Pinned: true},
+	}
+	sig := DockItemsSignature(items)
+	if sig != DockItemsSignature(append([]DockItem(nil), items...)) {
+		t.Fatal("same items must produce the same signature (skip repaint)")
+	}
+	changed := append([]DockItem(nil), items...)
+	changed[0].Foreground = false
+	changed[1].Foreground = true
+	if DockItemsSignature(changed) == sig {
+		t.Fatal("foreground change must change the signature (repaint)")
+	}
+	if DockItemsSignature(nil) == sig {
+		t.Fatal("empty dock must differ from populated dock")
+	}
+}

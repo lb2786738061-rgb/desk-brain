@@ -63,6 +63,9 @@ func taskbarState() uintptr {
 }
 
 func setTaskbarState(state uintptr) {
+	if taskbarState() == state {
+		return // no change: don't poke Explorer for nothing
+	}
 	bar := appBarData{Hwnd: taskbarHwnd(), LParam: state}
 	bar.Size = uint32(unsafe.Sizeof(bar))
 	procSHAppBarMessage.Call(abmSetState, uintptr(unsafe.Pointer(&bar)))
@@ -114,6 +117,10 @@ func getWorkAreaRect() WorkAreaRect {
 }
 
 func setWorkAreaRect(w WorkAreaRect) {
+	if getWorkAreaRect().Equal(w) {
+		return // already there: SPI_SETWORKAREA broadcasts WM_SETTINGCHANGE
+		// and every maximized window re-layouts; repeating it = screen jitter
+	}
 	r := rect{w.Left, w.Top, w.Right, w.Bottom}
 	procSystemParametersInfoW.Call(spiSetWorkArea, 0,
 		uintptr(unsafe.Pointer(&r)), spifSendChange) // broadcast only, not persisted
@@ -165,34 +172,61 @@ func (a *app) recoverTaskbarIfNeeded() {
 	ClearTaskbarRecovery(a.recoveryPath)
 }
 
-// applyDockOnly applies the current DockOnly setting. Turning it on
-// captures the original appbar state + work area and writes the
-// crash-recovery record before hiding anything.
+// applyDockOnly applies the current DockOnly setting ONCE (startup or
+// the user flipping the option). It is idempotent: calling it while
+// already applied does nothing. There is deliberately NO periodic
+// re-enforcement — the old 1s enforce loop fought Explorer over the
+// work area (Explorer resets it when the taskbar is hidden, we set it
+// back with a WM_SETTINGCHANGE broadcast, maximized windows resized,
+// repeat) and the whole screen jittered. Stability wins: if the
+// system resurrects the taskbar (Win key, notification), we leave it
+// alone; only an Explorer restart (TaskbarCreated) reapplies, once.
 func (a *app) applyDockOnly() {
 	if a.settings.DockOnlyEnabled() && a.settings.DockEnabled {
-		if !a.taskbarHiddenByUs {
-			a.origAppBar = taskbarState()
-			a.origWorkArea = getWorkAreaRect()
-			_ = SaveTaskbarRecovery(a.recoveryPath, TaskbarRecovery{
-				Active: true, OrigAppBar: a.origAppBar,
-				WorkArea: a.origWorkArea,
-			})
+		if a.taskbarHiddenByUs {
+			return // already applied: no re-hide, no re-broadcast
 		}
+		a.origAppBar = taskbarState()
+		a.origWorkArea = getWorkAreaRect()
+		_ = SaveTaskbarRecovery(a.recoveryPath, TaskbarRecovery{
+			Active: true, OrigAppBar: a.origAppBar,
+			WorkArea: a.origWorkArea,
+		})
 		applyTaskbarDecision(DecideTaskbar(TaskbarDockOnly, true))
 		sw, sh := screenSize()
 		setWorkAreaRect(DockWorkArea(sw, sh, dockReservePx))
 		a.taskbarHiddenByUs = true
 		return
 	}
-	a.restoreTaskbar(false)
+	a.restoreTaskbar(false, false)
+}
+
+// reapplyDockOnlyOnce handles an Explorer restart (TaskbarCreated):
+// the new taskbar window is visible again and the work area may have
+// been reset, so hide + reserve exactly once. setWorkAreaRect and
+// hideTaskbars are both no-ops when already in the desired state, so
+// this can never turn into a broadcast loop.
+func (a *app) reapplyDockOnlyOnce() {
+	if !a.taskbarHiddenByUs || !a.settings.DockOnlyEnabled() ||
+		!a.settings.DockEnabled {
+		return
+	}
+	applyTaskbarDecision(DecideTaskbar(TaskbarDockOnly, true))
+	sw, sh := screenSize()
+	setWorkAreaRect(DockWorkArea(sw, sh, dockReservePx))
 }
 
 // restoreTaskbar shows the taskbar and restores the work area,
 // clearing the recovery record. With restoreOrigAppBar (exit), the
 // exact pre-DeskBrain appbar state goes back; without it (rescue /
 // toggle off) native auto-hide is cleared so both rows really show.
-func (a *app) restoreTaskbar(restoreOrigAppBar bool) {
+// Unless force (explicit rescue), it is a no-op when we never hid
+// anything, so startup/exit never poke Explorer unnecessarily.
+func (a *app) restoreTaskbar(restoreOrigAppBar, force bool) {
 	wasHidden := a.taskbarHiddenByUs
+	if !wasHidden && !force {
+		return
+	}
 	ensureTaskbarsVisible()
 	if restoreOrigAppBar {
 		setTaskbarState(a.origAppBar)
@@ -205,22 +239,6 @@ func (a *app) restoreTaskbar(restoreOrigAppBar bool) {
 	}
 	a.taskbarHiddenByUs = false
 	ClearTaskbarRecovery(a.recoveryPath)
-}
-
-// enforceDockOnly runs on the 1s timer: Explorer can resurrect the
-// taskbar (restart, display change, Win key) and reset the work area
-// to full screen. While Dock-only is on, quietly put both back.
-func (a *app) enforceDockOnly() {
-	if !a.taskbarHiddenByUs || !a.settings.DockOnlyEnabled() {
-		return
-	}
-	_, sh := screenSize()
-	if taskbarVisible() || getWorkAreaRect().Bottom != sh-dockReservePx {
-		applyTaskbarDecision(DecideTaskbar(TaskbarDockOnly, true))
-		sw, _ := screenSize()
-		setWorkAreaRect(DockWorkArea(sw, sh, dockReservePx))
-		a.refreshDock()
-	}
 }
 
 // ---- Autostart (HKCU Run key) ----

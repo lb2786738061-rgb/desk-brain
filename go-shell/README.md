@@ -65,8 +65,13 @@ Win32 API，零第三方依赖（`go.mod` 无任何 require）。
   还原工作区并关闭「只留 Dock」选项；退出 DeskBrain 必恢复任务栏
   与工作区到启动前状态；隐藏前写入崩溃恢复记录
   （`%APPDATA%/DeskBrain/taskbar-recovery.json`），进程崩溃/被杀后
-  下次启动先恢复再按设置处理。运行中每秒检查，Explorer 重启或
-  显示变化把任务栏顶回来时会自动重新隐藏。
+  下次启动先恢复再按设置处理。任务栏隐藏与工作区预留只在启动/
+  开关切换时应用一次，绝不轮询重藏（旧版每秒重藏 + 重复广播
+  `SPI_SETWORKAREA` 与 Explorer 拉锯，导致屏幕抖动，已移除）；
+  Explorer 重启靠监听 `TaskbarCreated` 消息重新应用一次，显示变化
+  防抖后处理一次；系统把任务栏顶回（Win 键/通知）时不强藏，
+  稳定优先。Dock 刷新、设置页同步、桌面整理重扫均为内容没变
+  不重绘。
 - **设置持久化**：`%APPDATA%/DeskBrain/settings.json`（开机自启、Dock
   开关、任务栏模式、固定应用列表），原子写入。
 - **开机自启**：托盘菜单开关，写 HKCU Run 注册表项。
